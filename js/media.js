@@ -1,21 +1,23 @@
 /* =========================================================
    JP EXPRESS - MEDIA PAGE LOGIC
+   Data (news, gallery, videos, article bodies) lives in HTML.
+   This file contains methods only.
    ========================================================= */
-(function () {
+(function() {
     "use strict";
 
     var PAGE = document.documentElement.classList.contains("page-media-center");
     if (!PAGE) return;
 
-    var $ = function (s, r) { return (r || document).querySelector(s); };
-    var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+    var $ = function(s, r) { return (r || document).querySelector(s); };
+    var $$ = function(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     /* =========================================================
        UTILITIES
        ========================================================= */
     function esc(s) {
-        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) {
             return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
         });
     }
@@ -23,14 +25,15 @@
     function formatDate(iso) {
         try {
             return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", {
-                day: "2-digit", month: "short", year: "numeric"
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
             });
         } catch (e) {
             return iso;
         }
     }
 
-    /* Host whitelist + strict ID format. Rejects arbitrary iframes. */
     function youtubeId(url) {
         if (!url) return "";
         var u;
@@ -58,7 +61,7 @@
     }
 
     /* =========================================================
-       1. NEWS & COMPANY UPDATES
+       1. NEWS & COMPANY UPDATES  (cards already in HTML)
        ========================================================= */
     (function news() {
         var grid = $("#newsGrid");
@@ -72,12 +75,21 @@
         var clear = $("#newsClear");
         var filterBtns = $$("[data-jp-filter]");
 
+        var cards = $$(".jp-news-card", grid);
+        cards.forEach(function(c) {
+            c._cat = c.getAttribute("data-category") || "all";
+            c._text = (c.textContent || "").toLowerCase().replace(/\s+/g, " ");
+            c._title = (c.querySelector(".jp-news-title a") || {}).textContent || "";
+            c._url = (c.querySelector(".jp-news-title a") || {}).getAttribute ?
+                c.querySelector(".jp-news-title a").getAttribute("href") : "";
+            c.style.display = "";
+        });
+
         var LIMIT = window.matchMedia("(max-width: 767px)").matches ? 4 : 6;
         var shown = LIMIT;
         var state = { cat: "all", q: "" };
 
-        /* Read URL state once so shared links work */
-        (function () {
+        (function() {
             var qs = new URLSearchParams(location.search);
             var CATS = ["all", "announcements", "services", "events", "operations"];
             if (qs.get("cat") && CATS.indexOf(qs.get("cat")) > -1) state.cat = qs.get("cat");
@@ -92,53 +104,9 @@
             history.replaceState(null, "", next);
         }
 
-        function card(item) {
-            return '<article class="jp-news-card" data-category="' + esc(item.category) + '">' +
-                '<a class="jp-news-media" href="' + esc(item.url) + '" aria-label="' + esc(item.title) + '">' +
-                '<img class="jp-news-img" src="' + esc(item.image) + '" alt="' + esc(item.imageAlt || item.title) + '" loading="lazy" decoding="async" width="640" height="360">' +
-                '<span class="jp-news-chip">' + esc(item.categoryLabel) + '</span>' +
-                '</a>' +
-                '<div class="jp-news-body">' +
-                '<div class="jp-news-meta"><time datetime="' + esc(item.date) + '">' + esc(formatDate(item.date)) + '</time></div>' +
-                '<h3 class="jp-news-title"><a href="' + esc(item.url) + '">' + esc(item.title) + '</a></h3>' +
-                '<p class="jp-news-excerpt">' + esc(item.summary) + '</p>' +
-                '<a class="jp-news-link" href="' + esc(item.url) + '">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>' +
-                '</div></article>';
-        }
-
-        function apply() {
-            var q = state.q.toLowerCase();
-            var list = MEDIA_NEWS.filter(function (n) {
-                var catOk = state.cat === "all" || n.category === state.cat;
-                var textOk = !q || (n.title + " " + n.summary + " " + n.categoryLabel).toLowerCase().indexOf(q) > -1;
-                return catOk && textOk;
-            });
-
-            var page = list.slice(0, shown);
-            grid.innerHTML = page.map(card).join("");
-
-            empty.hidden = list.length > 0;
-            more.hidden = page.length >= list.length;
-            count.textContent = list.length
-                ? "Showing " + page.length + " of " + list.length + (list.length === 1 ? " update" : " updates")
-                : "";
-
-            if (clear) clear.hidden = !state.q;
-
-            filterBtns.forEach(function (b) {
-                var on = b.getAttribute("data-jp-filter") === state.cat;
-                b.classList.toggle("active", on);
-                b.setAttribute("aria-pressed", String(on));
-            });
-
-            syncUrl();
-            injectItemList(page);
-        }
-
-        /* ---- Dynamic JSON-LD ItemList for currently visible articles ---- */
-        var ldScript = document.getElementById("media-itemlist-ld");
         function injectItemList(items) {
-            if (!items.length) { if (ldScript) ldScript.remove(), ldScript = null; return; }
+            var ldScript = document.getElementById("media-itemlist-ld");
+            if (!items.length) { if (ldScript) ldScript.remove(); return; }
             if (!ldScript) {
                 ldScript = document.createElement("script");
                 ldScript.type = "application/ld+json";
@@ -149,19 +117,50 @@
                 "@context": "https://schema.org",
                 "@type": "ItemList",
                 "name": "JP Express News & Updates",
-                "itemListElement": items.map(function (n, i) {
+                "itemListElement": items.map(function(c, i) {
                     return {
                         "@type": "ListItem",
                         "position": i + 1,
-                        "name": n.title,
-                        "url": "https://www.jpex.com.bd/" + n.url.replace(/^\//, "")
+                        "name": c._title,
+                        "url": "https://www.jpex.com.bd/" + String(c._url || "").replace(/^\//, "")
                     };
                 })
             });
         }
 
-        filterBtns.forEach(function (btn) {
-            btn.addEventListener("click", function () {
+        function apply() {
+            var q = state.q.toLowerCase();
+            var list = cards.filter(function(c) {
+                var catOk = state.cat === "all" || c._cat === state.cat;
+                var textOk = !q || c._text.indexOf(q) > -1;
+                return catOk && textOk;
+            });
+
+            var page = list.slice(0, shown);
+
+            cards.forEach(function(c) { c.style.display = "none"; });
+            page.forEach(function(c) { c.style.display = ""; });
+
+            empty.hidden = list.length > 0;
+            more.hidden = page.length >= list.length;
+            count.textContent = list.length ?
+                "Showing " + page.length + " of " + list.length + (list.length === 1 ? " update" : " updates") :
+                "";
+
+            if (clear) clear.hidden = !state.q;
+
+            filterBtns.forEach(function(b) {
+                var on = b.getAttribute("data-jp-filter") === state.cat;
+                b.classList.toggle("active", on);
+                b.setAttribute("aria-pressed", String(on));
+            });
+
+            syncUrl();
+            injectItemList(page);
+        }
+
+        filterBtns.forEach(function(btn) {
+            btn.addEventListener("click", function() {
                 state.cat = btn.getAttribute("data-jp-filter");
                 shown = LIMIT;
                 apply();
@@ -170,9 +169,9 @@
 
         if (search) {
             var debounce;
-            search.addEventListener("input", function () {
+            search.addEventListener("input", function() {
                 clearTimeout(debounce);
-                debounce = setTimeout(function () {
+                debounce = setTimeout(function() {
                     state.q = search.value.trim();
                     shown = LIMIT;
                     apply();
@@ -180,7 +179,7 @@
             });
         }
         if (clear) {
-            clear.addEventListener("click", function () {
+            clear.addEventListener("click", function() {
                 if (search) search.value = "";
                 state.q = "";
                 shown = LIMIT;
@@ -189,10 +188,11 @@
             });
         }
         if (more) {
-            more.addEventListener("click", function () { shown += LIMIT; apply(); });
+            more.addEventListener("click", function() { shown += LIMIT;
+                apply(); });
         }
         if (reset) {
-            reset.addEventListener("click", function () {
+            reset.addEventListener("click", function() {
                 state = { cat: "all", q: "" };
                 shown = LIMIT;
                 if (search) search.value = "";
@@ -204,7 +204,7 @@
     })();
 
     /* =========================================================
-       2. IMAGE GALLERY + LIGHTBOX
+       2. IMAGE GALLERY + LIGHTBOX  (buttons already in HTML)
        ========================================================= */
     (function gallery() {
         var grid = $("#galleryGrid");
@@ -212,40 +212,40 @@
 
         var empty = $("#galleryEmpty");
         var filterBtns = $$("[data-jp-gallery]");
+        var all = $$(".jp-gallery-item", grid);
         var items = [];
         var current = 0;
 
-        function render(list) {
-            grid.innerHTML = list.map(function (g, i) {
-                return '<button type="button" class="jp-gallery-item" data-index="' + i + '" aria-label="View larger: ' + esc(g.caption || g.alt) + '">' +
-                    '<img src="' + esc(g.image) + '" alt="' + esc(g.alt) + '" loading="lazy" decoding="async" width="480" height="360">' +
-                    '<span class="jp-gallery-overlay" aria-hidden="true">' +
-                    '<span class="jp-gallery-caption"><i class="fa-solid fa-expand" aria-hidden="true"></i>' + esc(g.caption) + '</span>' +
-                    '</span></button>';
-            }).join("");
-            items = list;
-            empty.hidden = list.length > 0;
-        }
+        all.forEach(function(b) {
+            b._cat = b.getAttribute("data-category") || "all";
+            b._caption = b.getAttribute("data-caption") || "";
+            b._date = b.getAttribute("data-date") || "";
+            var img = b.querySelector("img");
+            b._image = img ? img.getAttribute("src") : "";
+            b._alt = img ? img.getAttribute("alt") : "";
+        });
 
         function applyFilter(cat) {
-            var list = cat === "all"
-                ? MEDIA_GALLERY.slice()
-                : MEDIA_GALLERY.filter(function (g) { return g.category === cat; });
-            render(list);
-            filterBtns.forEach(function (b) {
+            items = (cat === "all") ? all.slice() : all.filter(function(b) { return b._cat === cat; });
+            all.forEach(function(b) { b.style.display = "none"; });
+            items.forEach(function(b, i) {
+                b.style.display = "";
+                b.setAttribute("data-index", String(i));
+            });
+            empty.hidden = items.length > 0;
+            filterBtns.forEach(function(b) {
                 var on = b.getAttribute("data-jp-gallery") === cat;
                 b.classList.toggle("active", on);
                 b.setAttribute("aria-pressed", String(on));
             });
         }
 
-        filterBtns.forEach(function (btn) {
-            btn.addEventListener("click", function () {
+        filterBtns.forEach(function(btn) {
+            btn.addEventListener("click", function() {
                 applyFilter(btn.getAttribute("data-jp-gallery"));
             });
         });
 
-        /* ---------- Lightbox ---------- */
         var lb = $("#lightbox");
         var lbImg = $("#lightboxImg");
         var lbCap = $("#lightboxCaption");
@@ -259,86 +259,85 @@
             var wasClosed = lb.hidden;
             current = (i + items.length) % items.length;
             var item = items[current];
-            lbImg.src = item.image;
-            lbImg.alt = item.alt;
-            lbCap.textContent = (current + 1) + " / " + items.length + "  ·  " + item.caption +
-                (item.date ? "  ·  " + formatDate(item.date) : "");
+            lbImg.src = item._image;
+            lbImg.alt = item._alt;
+            lbCap.textContent = (current + 1) + " / " + items.length + "  ·  " + item._caption +
+                (item._date ? "  ·  " + formatDate(item._date) : "");
 
-            /* Preload neighbours so next/prev feels instant */
-            [1, -1].forEach(function (n) {
+            [1, -1].forEach(function(n) {
                 var p = items[(current + n + items.length) % items.length];
-                if (p) { new Image().src = p.image; }
+                if (p && p._image) { new Image().src = p._image; }
             });
 
             if (wasClosed) {
                 lastFocus = document.activeElement;
                 lb.hidden = false;
-                void lb.offsetWidth; /* reflow so transition plays */
+                void lb.offsetWidth;
                 lb.classList.add("is-open");
                 document.body.style.overflow = "hidden";
-                requestAnimationFrame(function () { lbClose.focus(); });
+                requestAnimationFrame(function() { lbClose.focus(); });
             }
         }
 
         function close() {
             lb.classList.remove("is-open");
-            /* Wait for transition before hiding */
-            setTimeout(function () { lb.hidden = true; }, reduced ? 0 : 250);
+            setTimeout(function() { lb.hidden = true; }, reduced ? 0 : 250);
             document.body.style.overflow = "";
             if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
         }
 
         function step(n) { open(current + n); }
 
-        grid.addEventListener("click", function (e) {
+        grid.addEventListener("click", function(e) {
             var btn = e.target.closest(".jp-gallery-item");
             if (btn) open(parseInt(btn.getAttribute("data-index"), 10) || 0);
         });
 
         lbClose.addEventListener("click", close);
-        lbPrev.addEventListener("click", function () { step(-1); });
-        lbNext.addEventListener("click", function () { step(1); });
+        lbPrev.addEventListener("click", function() { step(-1); });
+        lbNext.addEventListener("click", function() { step(1); });
 
-        /* Touch gestures: swipe ← → to navigate, swipe ↓ to close */
-        var tX = 0, tY = 0;
-        lb.addEventListener("touchstart", function (e) {
+        var tX = 0,
+            tY = 0;
+        lb.addEventListener("touchstart", function(e) {
             tX = e.changedTouches[0].clientX;
             tY = e.changedTouches[0].clientY;
         }, { passive: true });
-        lb.addEventListener("touchend", function (e) {
+        lb.addEventListener("touchend", function(e) {
             var dx = e.changedTouches[0].clientX - tX;
             var dy = e.changedTouches[0].clientY - tY;
             if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
             else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) close();
         }, { passive: true });
 
-        lb.addEventListener("click", function (e) {
+        lb.addEventListener("click", function(e) {
             if (e.target === lb) close();
         });
 
-        document.addEventListener("keydown", function (e) {
+        document.addEventListener("keydown", function(e) {
             if (lb.hidden) return;
-            if (e.key === "Escape") { e.preventDefault(); close(); }
-            else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
-            else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+            if (e.key === "Escape") { e.preventDefault();
+                close(); } else if (e.key === "ArrowLeft") { e.preventDefault();
+                step(-1); } else if (e.key === "ArrowRight") { e.preventDefault();
+                step(1); }
         });
 
-        /* Focus trap inside the lightbox */
-        lb.addEventListener("keydown", function (e) {
+        lb.addEventListener("keydown", function(e) {
             if (e.key !== "Tab") return;
-            var focusable = [lbClose, lbPrev, lbNext].filter(function (el) { return el && !el.disabled; });
+            var focusable = [lbClose, lbPrev, lbNext].filter(function(el) { return el && !el.disabled; });
             if (!focusable.length) return;
             var first = focusable[0];
             var last = focusable[focusable.length - 1];
-            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault();
+                last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault();
+                first.focus(); }
         });
 
         applyFilter("all");
     })();
 
     /* =========================================================
-       3. VIDEO GALLERY — thumbnail-first click-to-load
+       3. VIDEO GALLERY — data read from the HTML cards
        ========================================================= */
     (function videos() {
         var featuredEl = $("#featuredVideo");
@@ -348,51 +347,69 @@
         var empty = $("#videoEmpty");
         var countEl = $("#videoCount");
         var bar = $(".jp-video-bar");
+        var filtersEl = $(".jp-video-filters");
         var stageId = "";
         var cat = "all";
-        var filtersEl = null;
 
-        /* Keep only videos with a valid YouTube link, so a broken card never shows */
-        var ALL = MEDIA_VIDEOS.map(function (v) {
-            var o = {};
-            for (var k in v) o[k] = v[k];
-            o._id = youtubeId(v.youtubeUrl);
-            return o;
-        }).filter(function (v) {
-            return v._id;
-        }).sort(function (a, b) {
-            return (a.order || 0) - (b.order || 0);
-        });
+        /* Read video metadata from the DOM cards (source of truth) */
+        var cards = $$(".jp-vcard", grid);
+        var ALL = cards.map(function(card) {
+                var frame = card.querySelector(".jp-video-frame");
+                var img = card.querySelector("img");
+                var titleEl = card.querySelector(".jp-video-title");
+                var descEl = card.querySelector(".jp-video-desc");
+                var catEl = card.querySelector(".jp-vcat");
+                var url = card.getAttribute("data-youtube-url") || "";
+                var id = youtubeId(url) || (frame ? frame.getAttribute("data-youtube-id") : "");
+                return {
+                    id: card.getAttribute("data-vid") || id,
+                    node: card,
+                    title: titleEl ? titleEl.textContent.trim() : (frame ? frame.getAttribute("data-title") : ""),
+                    description: descEl ? descEl.textContent.trim() : "",
+                    youtubeUrl: url,
+                    youtubeId: id,
+                    category: card.getAttribute("data-category") || "",
+                    categoryLabel: catEl ? catEl.textContent.trim() : (card.getAttribute("data-category-label") || ""),
+                    duration: card.getAttribute("data-duration") || "",
+                    featured: card.getAttribute("data-featured") === "true",
+                    order: parseInt(card.getAttribute("data-order"), 10) || 0,
+                    thumb: card.getAttribute("data-thumb") || (img ? img.getAttribute("src") : ""),
+                    thumbHd: card.getAttribute("data-thumb-hd") || (img ? img.getAttribute("src") : "")
+                };
+            }).filter(function(v) { return v.youtubeId; })
+            .sort(function(a, b) { return (a.order || 0) - (b.order || 0); });
 
         featuredEl.setAttribute("aria-live", "polite");
 
-        /* ---------- YouTube IFrame API (loaded once, on first play) ---------- */
+        /* ---------- YouTube IFrame API (lazy) ---------- */
         var ytPromise = null;
+
         function loadYT() {
             if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
             if (ytPromise) return ytPromise;
-            ytPromise = new Promise(function (resolve, reject) {
+            ytPromise = new Promise(function(resolve, reject) {
                 var prev = window.onYouTubeIframeAPIReady;
-                window.onYouTubeIframeAPIReady = function () {
+                window.onYouTubeIframeAPIReady = function() {
                     if (typeof prev === "function") prev();
                     resolve(window.YT);
                 };
                 var s = document.createElement("script");
                 s.src = "https://www.youtube.com/iframe_api";
                 s.async = true;
-                s.onerror = function () { ytPromise = null; reject(new Error("YT API blocked")); };
+                s.onerror = function() { ytPromise = null;
+                    reject(new Error("YT API blocked")); };
                 document.head.appendChild(s);
-                setTimeout(function () { reject(new Error("YT API timeout")); }, 12000);
+                setTimeout(function() { reject(new Error("YT API timeout")); }, 12000);
             });
             return ytPromise;
         }
 
-        /* ---------- Helpers for the custom player ---------- */
         var activePlayer = null;
 
         function fmtTime(s) {
             s = Math.max(0, Math.floor(s || 0));
-            var m = Math.floor(s / 60), r = s % 60;
+            var m = Math.floor(s / 60),
+                r = s % 60;
             return m + ":" + (r < 10 ? "0" : "") + r;
         }
 
@@ -400,7 +417,7 @@
             if (!activePlayer) return;
             clearInterval(activePlayer.timer);
             clearTimeout(activePlayer.hide);
-            try { if (activePlayer.yt && activePlayer.yt.destroy) activePlayer.yt.destroy(); } catch (e) { }
+            try { if (activePlayer.yt && activePlayer.yt.destroy) activePlayer.yt.destroy(); } catch (e) {}
             activePlayer = null;
         }
 
@@ -414,7 +431,6 @@
             }
         }
 
-        /* ---------- Previous / next video ---------- */
         function go(delta, noWrap) {
             var i = -1;
             for (var k = 0; k < ALL.length; k++) {
@@ -429,7 +445,6 @@
             return true;
         }
 
-        /* ---------- Friendly fallback if a video cannot play inside the page ---------- */
         function showFallback(frame, id, code) {
             destroyPlayer();
             frame.classList.remove("is-loading", "is-playing", "is-custom", "is-paused", "is-started", "show-ctrl");
@@ -453,12 +468,11 @@
                 '</div></div>';
         }
 
-        /* ---------- Custom player (no YouTube title / logo) ---------- */
+        /* ---------- Custom player ---------- */
         function loadPlayer(frame, id) {
             if (!frame || frame.getAttribute("data-loaded") === "1") return;
             frame.setAttribute("data-loaded", "1");
 
-            /* file:// has no referrer, YouTube always rejects it (Error 153) */
             if (location.protocol === "file:") { showFallback(frame, id, "file"); return; }
 
             destroyPlayer();
@@ -502,7 +516,8 @@
 
             function tick() {
                 if (!ready()) return;
-                var d = P.yt.getDuration() || 0, c = P.yt.getCurrentTime() || 0;
+                var d = P.yt.getDuration() || 0,
+                    c = P.yt.getCurrentTime() || 0;
                 if (!dragging) {
                     var pct = d ? (c / d) * 100 : 0;
                     range.value = Math.round(pct * 10);
@@ -514,22 +529,22 @@
             function showCtrl() {
                 frame.classList.add("show-ctrl");
                 clearTimeout(P.hide);
-                P.hide = setTimeout(function () { frame.classList.remove("show-ctrl"); }, 2600);
+                P.hide = setTimeout(function() { frame.classList.remove("show-ctrl"); }, 2600);
             }
 
             function toggle() {
                 if (!ready()) return;
                 var s = P.yt.getPlayerState();
-                if (s === 1 || s === 3) P.yt.pauseVideo(); else P.yt.playVideo();
+                if (s === 1 || s === 3) P.yt.pauseVideo();
+                else P.yt.playVideo();
             }
 
-            /* tap / click on the video = play or pause */
-            frame.querySelector(".jp-shield").addEventListener("click", function () { toggle(); showCtrl(); });
+            frame.querySelector(".jp-shield").addEventListener("click", function() { toggle();
+                showCtrl(); });
             frame.addEventListener("mousemove", showCtrl);
             frame.addEventListener("touchstart", showCtrl, { passive: true });
 
-            /* control buttons */
-            frame.querySelector(".jp-ctrl").addEventListener("click", function (e) {
+            frame.querySelector(".jp-ctrl").addEventListener("click", function(e) {
                 var b = e.target.closest("[data-a]");
                 if (!b) return;
                 var a = b.getAttribute("data-a");
@@ -539,14 +554,14 @@
                 if (!ready()) return;
                 if (a === "toggle") toggle();
                 if (a === "mute") {
-                    if (P.yt.isMuted()) P.yt.unMute(); else P.yt.mute();
+                    if (P.yt.isMuted()) P.yt.unMute();
+                    else P.yt.mute();
                     muteIcon.className = "fa-solid " + (P.yt.isMuted() ? "fa-volume-xmark" : "fa-volume-high");
                 }
                 showCtrl();
             });
 
-            /* seek bar */
-            range.addEventListener("input", function () {
+            range.addEventListener("input", function() {
                 dragging = true;
                 var pct = range.value / 10;
                 range.style.setProperty("--p", pct + "%");
@@ -555,12 +570,12 @@
                     timeEl.textContent = fmtTime(d * pct / 100) + " / " + fmtTime(d);
                 }
             });
-            range.addEventListener("change", function () {
+            range.addEventListener("change", function() {
                 if (ready()) P.yt.seekTo((P.yt.getDuration() || 0) * range.value / 1000, true);
                 dragging = false;
             });
 
-            loadYT().then(function (YT) {
+            loadYT().then(function(YT) {
                 if (activePlayer !== P || !document.body.contains(frame)) return;
 
                 new YT.Player(frame.querySelector(".jp-yt-holder"), {
@@ -579,7 +594,7 @@
                         origin: location.origin
                     },
                     events: {
-                        onReady: function (e) {
+                        onReady: function(e) {
                             P.yt = e.target;
                             frame.classList.remove("is-loading");
                             try {
@@ -587,99 +602,77 @@
                                 f.setAttribute("tabindex", "-1");
                                 f.title = frame.getAttribute("data-title") || "JP Express video";
                                 e.target.playVideo();
-                            } catch (err) { }
+                            } catch (err) {}
                             P.timer = setInterval(tick, 250);
                             tick();
-                            /* if the browser blocked autoplay, show the big play button */
-                            setTimeout(function () {
+                            setTimeout(function() {
                                 if (ready()) {
                                     var s = P.yt.getPlayerState();
                                     if (s === -1 || s === 5) setIcons(false);
                                 }
                             }, 1500);
                         },
-                        onStateChange: function (e) {
+                        onStateChange: function(e) {
                             var s = e.data;
                             if (s === 3) { frame.classList.add("is-loading"); return; }
                             frame.classList.remove("is-loading");
-                            if (s === 1) { setIcons(true); showCtrl(); }
-                            else if (s === 2 || s === 5) { setIcons(false); }
-                            else if (s === 0) {
+                            if (s === 1) { setIcons(true);
+                                showCtrl(); } else if (s === 2 || s === 5) { setIcons(false); } else if (s === 0) {
                                 setIcons(false);
-                                /* auto-play next video; on the last one, stay on the first frame */
-                                setTimeout(function () {
-                                    if (!go(1, true) && ready()) { P.yt.seekTo(0, true); P.yt.pauseVideo(); }
+                                setTimeout(function() {
+                                    if (!go(1, true) && ready()) { P.yt.seekTo(0, true);
+                                        P.yt.pauseVideo(); }
                                 }, 0);
                             }
                         },
-                        onError: function (e) { showFallback(frame, id, e.data); }
+                        onError: function(e) { showFallback(frame, id, e.data); }
                     }
                 });
-            }).catch(function () { showFallback(frame, id); });
+            }).catch(function() { showFallback(frame, id); });
         }
 
-        /* ---------- Thumbnail + play button ---------- */
-        function frameHTML(v, o) {
-            o = o || {};
-            var title = esc(v.title || "JP Express video");
-            return '<div class="jp-video-frame" data-youtube-id="' + esc(v._id) + '" data-title="' + title + '">' +
-                '<img src="' + esc(youtubeThumb(v._id, o.hd)) + '" alt="" ' +
-                (o.hd ? 'data-yt-hd="' + esc(v._id) + '" ' : "") +
-                'loading="' + (o.eager ? "eager" : "lazy") + '" decoding="async" width="640" height="360">' +
-                (v.duration ? '<span class="jp-vdur">' + esc(v.duration) + '</span>' : "") +
-                '<button type="button" class="jp-play-btn" aria-label="Play video: ' + title + '">' +
-                '<i class="fa-solid fa-circle-play" aria-hidden="true"></i>' +
-                '<span class="visually-hidden">Play</span>' +
-                '</button></div>';
-        }
-
-        /* ---------- Big player (featured / now playing) ---------- */
+        /* ---------- Stage ---------- */
         function renderStage(v, autoplay) {
             destroyPlayer();
             stageId = v.id;
             var label = autoplay ? "Now playing" : (v.featured ? "Featured" : "Latest");
             var icon = autoplay ? "play" : "star";
 
-            var meta = [];
-
             featuredEl.innerHTML =
                 '<div class="jp-stage">' +
-                '<div class="jp-stage-player">' + frameHTML(v, { hd: true, eager: true }) + '</div>' +
+                '<div class="jp-stage-player"><div class="jp-video-frame" data-youtube-id="' + esc(v.youtubeId) + '" data-title="' + esc(v.title) + '">' +
+                '<img src="' + esc(v.thumbHd || v.thumb) + '" alt="" data-yt-hd="' + esc(v.youtubeId) + '" loading="eager" decoding="async" width="640" height="360">' +
+                (v.duration ? '<span class="jp-vdur">' + esc(v.duration) + '</span>' : "") +
+                '<button type="button" class="jp-play-btn" aria-label="Play video: ' + esc(v.title) + '">' +
+                '<i class="fa-solid fa-circle-play" aria-hidden="true"></i><span class="visually-hidden">Play</span>' +
+                '</button></div></div>' +
                 '<div class="jp-stage-info">' +
                 '<span class="jp-video-badge"><i class="fa-solid fa-' + icon + '" aria-hidden="true"></i> ' + label + '</span>' +
                 '<h3 class="jp-stage-title" tabindex="-1">' + esc(v.title) + '</h3>' +
                 (v.description ? '<p class="jp-stage-desc">' + esc(v.description) + '</p>' : "") +
-                (meta.length ? '<ul class="jp-stage-meta">' + meta.join("") + '</ul>' : "") +
                 '<div class="jp-stage-actions">' +
-                '<a class="jp-vbtn jp-vbtn--solid" href="https://www.youtube.com/watch?v=' + esc(v._id) + '" target="_blank" rel="noopener">' +
+                '<a class="jp-vbtn jp-vbtn--solid" href="https://www.youtube.com/watch?v=' + esc(v.youtubeId) + '" target="_blank" rel="noopener">' +
                 '<i class="fa-brands fa-youtube" aria-hidden="true"></i> Watch on YouTube</a>' +
-                '<button type="button" class="jp-vbtn jp-vbtn--ghost" data-copy="https://youtu.be/' + esc(v._id) + '">' +
-                '<i class="fa-solid fa-link" aria-hidden="true"></i><span>Copy link</span></button>';
+                '<button type="button" class="jp-vbtn jp-vbtn--ghost" data-copy="https://youtu.be/' + esc(v.youtubeId) + '">' +
+                '<i class="fa-solid fa-link" aria-hidden="true"></i><span>Copy link</span></button>' +
+                '</div></div></div>';
 
-            if (autoplay) loadPlayer(featuredEl.querySelector(".jp-video-frame"), v._id);
+            if (autoplay) loadPlayer(featuredEl.querySelector(".jp-video-frame"), v.youtubeId);
         }
 
-        /* ---------- Grid cards ---------- */
-        function card(v) {
-            return '<article class="jp-video-card jp-vcard" data-vid="' + esc(v.id) + '">' +
-                frameHTML(v) +
-                '<div class="jp-video-body">' +
-                (v.categoryLabel ? '<span class="jp-vcat">' + esc(v.categoryLabel) + '</span>' : "") +
-                '<h3 class="jp-video-title">' + esc(v.title) + '</h3>' +
-                (v.description ? '<p class="jp-video-desc">' + esc(v.description) + '</p>' : "") +
-                '<span class="jp-vwatch">Watch now <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>' +
-                '</div></article>';
-        }
-
+        /* ---------- Grid: append the ORIGINAL HTML nodes ---------- */
         function renderGrid() {
-            var rest = ALL.filter(function (v) {
+            var rest = ALL.filter(function(v) {
                 return v.id !== stageId && (cat === "all" || v.category === cat);
             });
-            grid.innerHTML = rest.map(card).join("");
+            grid.innerHTML = "";
+            rest.forEach(function(v) { grid.appendChild(v.node); });
+
             if (countEl) countEl.textContent = rest.length + (rest.length === 1 ? " video" : " videos");
             if (bar) bar.hidden = ALL.length < 2;
+
             if (filtersEl) {
-                $$("[data-vcat]", filtersEl).forEach(function (b) {
+                $$("[data-vcat]", filtersEl).forEach(function(b) {
                     var on = b.getAttribute("data-vcat") === cat;
                     b.classList.toggle("active", on);
                     b.setAttribute("aria-pressed", String(on));
@@ -687,39 +680,8 @@
             }
         }
 
-        /* ---------- Category chips (only when there are enough videos) ---------- */
-        function buildFilters() {
-            var map = {}, order = [];
-            ALL.forEach(function (v) {
-                if (v.category && !map[v.category]) {
-                    map[v.category] = v.categoryLabel || v.category;
-                    order.push(v.category);
-                }
-            });
-            if (ALL.length < 5 || order.length < 2 || !bar) return;
-
-            filtersEl = document.createElement("div");
-            filtersEl.className = "jp-video-filters";
-            filtersEl.setAttribute("role", "group");
-            filtersEl.setAttribute("aria-label", "Filter videos by category");
-            filtersEl.innerHTML =
-                '<button class="jp-filter active" type="button" data-vcat="all" aria-pressed="true">All</button>' +
-                order.map(function (k) {
-                    return '<button class="jp-filter" type="button" data-vcat="' + esc(k) + '" aria-pressed="false">' + esc(map[k]) + '</button>';
-                }).join("");
-            bar.insertAdjacentElement("afterend", filtersEl);
-
-            filtersEl.addEventListener("click", function (e) {
-                var b = e.target.closest("[data-vcat]");
-                if (!b) return;
-                cat = b.getAttribute("data-vcat");
-                renderGrid();
-            });
-        }
-
-        /* ---------- Move a grid video into the big player ---------- */
         function select(id) {
-            var v = ALL.filter(function (x) { return x.id === id; })[0];
+            var v = ALL.filter(function(x) { return x.id === id; })[0];
             if (!v) return;
             renderStage(v, true);
             renderGrid();
@@ -733,18 +695,19 @@
             if (t) t.focus({ preventScroll: true });
         }
 
-        /* ---------- Copy link ---------- */
         function copyLink(btn) {
             var text = btn.getAttribute("data-copy");
             var label = btn.querySelector("span");
             var old = label.textContent;
+
             function done(ok) {
                 label.textContent = ok ? "Link copied" : "Copy failed";
                 btn.classList.toggle("is-done", ok);
-                setTimeout(function () { label.textContent = old; btn.classList.remove("is-done"); }, 1800);
+                setTimeout(function() { label.textContent = old;
+                    btn.classList.remove("is-done"); }, 1800);
             }
             if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+                navigator.clipboard.writeText(text).then(function() { done(true); }, function() { done(false); });
             } else {
                 var ta = document.createElement("textarea");
                 ta.value = text;
@@ -752,14 +715,13 @@
                 document.body.appendChild(ta);
                 ta.select();
                 var ok = false;
-                try { ok = document.execCommand("copy"); } catch (err) { }
+                try { ok = document.execCommand("copy"); } catch (err) {}
                 document.body.removeChild(ta);
                 done(ok);
             }
         }
 
-        /* ---------- Events ---------- */
-        featuredEl.addEventListener("click", function (e) {
+        featuredEl.addEventListener("click", function(e) {
             var play = e.target.closest(".jp-play-btn");
             if (play) {
                 var frame = play.closest(".jp-video-frame");
@@ -771,13 +733,12 @@
             if (e.target.closest("[data-jp-next]")) go(1);
         });
 
-        grid.addEventListener("click", function (e) {
+        grid.addEventListener("click", function(e) {
             var c = e.target.closest(".jp-vcard");
             if (c) select(c.getAttribute("data-vid"));
         });
 
-        /* If a max-quality thumbnail does not exist, fall back to the standard one */
-        document.addEventListener("error", function (e) {
+        document.addEventListener("error", function(e) {
             var img = e.target;
             if (img && img.tagName === "IMG" && img.hasAttribute("data-yt-hd") && !img.getAttribute("data-fb")) {
                 img.setAttribute("data-fb", "1");
@@ -785,7 +746,15 @@
             }
         }, true);
 
-        /* ---------- Init ---------- */
+        if (filtersEl) {
+            filtersEl.addEventListener("click", function(e) {
+                var b = e.target.closest("[data-vcat]");
+                if (!b) return;
+                cat = b.getAttribute("data-vcat");
+                renderGrid();
+            });
+        }
+
         if (!ALL.length) {
             featuredEl.innerHTML = "";
             grid.innerHTML = "";
@@ -795,187 +764,82 @@
         }
         if (empty) empty.hidden = true;
 
-        buildFilters();
-        renderStage(ALL.filter(function (v) { return v.featured; })[0] || ALL[0], false);
+        renderStage(ALL.filter(function(v) { return v.featured; })[0] || ALL[0], false);
         renderGrid();
     })();
 
 })();
 
 
-(function () {
+/* =========================================================
+   NEWS DETAIL PAGE
+   Runs only when #article exists. All content (titles, images,
+   bodies) comes from #articleSources in news-detail.html.
+   ========================================================= */
+(function() {
     "use strict";
 
-    /* Run ONLY on the news detail page (it has #article). Stops the Media page title being overwritten. */
     if (!document.getElementById("article")) return;
 
-    var $ = function (s, r) { return (r || document).querySelector(s); };
-    var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+    var $ = function(s, r) { return (r || document).querySelector(s); };
+    var $$ = function(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    /* ---------- Read article data from the HTML ---------- */
+    var sources = $$("#articleSources [data-slug]");
+    var ITEMS = sources.map(function(el) {
+        var titleEl = el.querySelector(".nd-h");
+        var bodyEl = el.querySelector(".nd-body");
+        return {
+            slug: el.getAttribute("data-slug"),
+            title: titleEl ? titleEl.textContent.trim() : "",
+            date: el.getAttribute("data-date") || "",
+            category: el.getAttribute("data-category") || "",
+            categoryLabel: el.getAttribute("data-category-label") || "",
+            summary: el.getAttribute("data-summary") || "",
+            image: el.getAttribute("data-image") || "",
+            imageAlt: el.getAttribute("data-image-alt") || "",
+            body: bodyEl ? bodyEl.innerHTML.trim() : ""
+        };
+    });
 
-    var MEDIA_NEWS = [
-        {
-            slug: "service-updates",
-            title: "JP Express service updates",
-            date: "2026-08-20",
-            category: "services",
-            categoryLabel: "Services",
-            image: "assets/hero-banner2.jpg",
-            imageAlt: "JP Express service updates announcement",
-            summary: "New routes, faster processing and improved shipment visibility for our customers.",
-            body:
-                "<p>We have introduced new routes, faster processing and improved shipment visibility for our customers. This update is part of our ongoing investment in a faster, more transparent international courier experience from Bangladesh.</p>" +
-                "<h2>What has changed</h2>" +
-                "<ul>" +
-                "<li>New consolidated routes reduce handling steps for major destinations.</li>" +
-                "<li>Faster processing at our Dhaka origin facility.</li>" +
-                "<li>Improved shipment visibility with more frequent status updates.</li>" +
-                "</ul>" +
-                "<h2>What this means for you</h2>" +
-                "<p>Shipments booked on the updated routes may see earlier pickup cut-offs and clearer tracking information. Estimated transit times for the affected destinations remain within the ranges published on our country pages, and in many cases the door-to-door experience is more predictable.</p>" +
-                "<blockquote>Our aim is simple: fewer surprises, faster replies and clear tracking from pickup to delivery.</blockquote>" +
-                "<h2>Action for active shipments</h2>" +
-                "<p>If you have an active shipment, please continue to track it using your tracking number. For anything unclear, contact our support desk with your tracking number and we will check the latest update for you.</p>" +
-                "<h2>Need a quote?</h2>" +
-                "<p>Request a quote for your next shipment and our team will confirm service, price, documents and pickup options for your route.</p>"
-        },
-        {
-            slug: "new-destination",
-            title: "New destination added: South Korea",
-            date: "2026-08-15",
-            category: "announcements",
-            categoryLabel: "Announcements",
-            image: "assets/hero-banner3.jpg",
-            imageAlt: "New destination South Korea shipping route",
-            summary: "We have expanded our international courier network to South Korea with reliable transit times.",
-            body:
-                "<p>JP Express is pleased to announce that South Korea is now a supported destination on our international courier network. This route is suitable for documents, personal parcels and small commercial shipments.</p>" +
-                "<h2>Service overview</h2>" +
-                "<ul>" +
-                "<li>International courier with reliable estimated transit times.</li>" +
-                "<li>Door-to-door delivery in major Korean cities.</li>" +
-                "<li>Support for personal and commercial shipments with the correct documents.</li>" +
-                "</ul>" +
-                "<h2>Documents and restrictions</h2>" +
-                "<p>Food, agricultural items, medicines and cosmetics in volume are subject to Korean import rules and may need additional documentation. Always confirm with our team before booking restricted categories.</p>"
-        },
-        {
-            slug: "office-event",
-            title: "JP Express team training event",
-            date: "2026-08-10",
-            category: "events",
-            categoryLabel: "Events",
-            image: "assets/stroy.jpg",
-            imageAlt: "JP Express team training event",
-            summary: "Our operations team completed a training program on international documentation and compliance.",
-            body:
-                "<p>Our operations and customer support teams completed a focused training program covering international documentation, compliance and handling of restricted categories.</p>" +
-                "<h2>Why this matters</h2>" +
-                "<p>Accurate documentation is one of the most common reasons a shipment is delayed at customs. By investing in regular team training, we reduce avoidable delays and give clearer guidance to customers before booking.</p>" +
-                "<h2>What was covered</h2>" +
-                "<ul>" +
-                "<li>Commercial invoice and packing list accuracy</li>" +
-                "<li>Destination-specific requirements for common routes</li>" +
-                "<li>Restricted and prohibited item handling</li>" +
-                "<li>Clear communication with customers at pickup and delivery</li>" +
-                "</ul>"
-        },
-        {
-            slug: "customs-update",
-            title: "Updated customs documentation guidelines",
-            date: "2026-08-05",
-            category: "operations",
-            categoryLabel: "Operations",
-            image: "assets/business-solution.jpg",
-            imageAlt: "Updated customs documentation guidelines",
-            summary: "Important changes to export documentation requirements for selected destinations.",
-            body:
-                "<p>We have updated our internal customs documentation guidelines for selected destinations. The changes are designed to reduce avoidable holds and improve clearance consistency.</p>" +
-                "<h2>What to prepare</h2>" +
-                "<ul>" +
-                "<li>Clear and accurate description of contents</li>" +
-                "<li>Declared value consistent with the goods</li>" +
-                "<li>Correct recipient details, including a reachable phone number</li>" +
-                "<li>Product-specific certificates where required by the destination</li>" +
-                "</ul>" +
-                "<h2>Reminder</h2>" +
-                "<p>Customs rules change. Always confirm current requirements with our team before booking shipments that fall under restricted categories.</p>"
-        },
-        {
-            slug: "partnership",
-            title: "New logistics partnership announced",
-            date: "2026-07-28",
-            category: "announcements",
-            categoryLabel: "Announcements",
-            image: "assets/container-ship.png",
-            imageAlt: "New logistics partnership announcement",
-            summary: "We have partnered with a leading global carrier to improve transit times and service coverage.",
-            body:
-                "<p>JP Express has partnered with a leading global carrier to improve transit times and expand service coverage for our commercial and personal shipments.</p>" +
-                "<h2>What improves</h2>" +
-                "<ul>" +
-                "<li>Broader destination coverage</li>" +
-                "<li>More predictable transit times on key routes</li>" +
-                "<li>Improved visibility for commercial cargo</li>" +
-                "</ul>" +
-                "<p>Existing bookings continue without disruption. New bookings will progressively benefit from the expanded network.</p>"
-        },
-        {
-            slug: "eid-schedule",
-            title: "Eid holiday shipment schedule",
-            date: "2026-07-20",
-            category: "operations",
-            categoryLabel: "Operations",
-            image: "assets/domestic-02.jpg",
-            imageAlt: "Eid holiday shipment schedule announcement",
-            summary: "Adjusted pickup and delivery schedules during the Eid holiday period. Plan your shipments accordingly.",
-            body:
-                "<p>Pickup and delivery schedules are adjusted during the Eid holiday period. Please plan shipments accordingly and confirm timing with our team for time-sensitive items.</p>" +
-                "<h2>Key points</h2>" +
-                "<ul>" +
-                "<li>Some routes may have a shortened daily cut-off.</li>" +
-                "<li>Deliveries to certain destinations may take longer than usual.</li>" +
-                "<li>Customer support remains available during the holiday hotline hours.</li>" +
-                "</ul>" +
-                "<p>Book early where possible. For urgent shipments, contact our team and we will confirm the best available option for your route.</p>"
-        }
-    ];
-
-    /* =========================================================
-       UTILITIES
-       ========================================================= */
     function esc(s) {
-        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) {
             return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
         });
     }
+
     function fmt(iso) {
         try {
             return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", {
-                day: "2-digit", month: "long", year: "numeric"
+                day: "2-digit",
+                month: "long",
+                year: "numeric"
             });
         } catch (e) { return iso; }
     }
+
     function stripHTML(html) {
         var d = document.createElement("div");
         d.innerHTML = html || "";
         return (d.textContent || d.innerText || "").trim();
     }
+
     function readingTime(html) {
         var words = stripHTML(html).split(/\s+/).filter(Boolean).length;
         return Math.max(1, Math.round(words / 220));
     }
-    function sameOrigin(url) { return url.indexOf("http") === 0 ? url : "https://www.jpex.com.bd/" + url.replace(/^\//, ""); }
 
-    /* =========================================================
-       SCRIPT TAGS TO UPDATE (created once, updated per article)
-       ========================================================= */
+    function sameOrigin(url) {
+        return url.indexOf("http") === 0 ? url : "https://www.jpex.com.bd/" + url.replace(/^\//, "");
+    }
+
     function setMeta(sel, attr, value) {
         var el = document.querySelector(sel);
         if (!el) return;
         el.setAttribute(attr, value);
     }
+
     function upsertScript(id, json) {
         var el = document.getElementById(id);
         if (!el) {
@@ -987,20 +851,14 @@
         el.textContent = JSON.stringify(json);
     }
 
-    /* =========================================================
-       RENDER — NOT FOUND
-       ========================================================= */
     function renderNotFound(slug) {
         document.title = "Article not found | JP Express Media";
-
-        /* Update meta to reflect the 404 */
         setMeta('meta[name="description"]', "content", "The news article you are looking for is not available. Browse JP Express media or search for another update.");
         setMeta('meta[property="og:title"]', "content", "Article not found | JP Express");
         setMeta('meta[property="og:description"]', "content", "The news article you are looking for is not available.");
         setMeta('link[rel="canonical"]', "href", "https://www.jpex.com.bd/media.html");
 
-        /* Hide the hero, replace main content */
-        var hero = document.getElementById("articleHero");
+        var hero = document.querySelector(".page-news-detail .hero.page-hero");
         if (hero) hero.hidden = true;
 
         var main = document.getElementById("article");
@@ -1027,15 +885,11 @@
         if (side) side.hidden = true;
     }
 
-    /* =========================================================
-       RENDER — ARTICLE
-       ========================================================= */
     function renderArticle(item) {
         var absoluteUrl = "https://www.jpex.com.bd/news-detail.html?slug=" + encodeURIComponent(item.slug);
         var imageUrl = sameOrigin(item.image);
         var readMins = readingTime(item.body);
 
-        /* -------- Title tag + meta -------- */
         document.title = item.title + " | JP Express Media";
         setMeta('meta[name="description"]', "content", item.summary);
         setMeta('meta[property="og:type"]', "content", "article");
@@ -1049,7 +903,6 @@
         setMeta('meta[name="twitter:image"]', "content", imageUrl);
         setMeta('link[rel="canonical"]', "href", absoluteUrl);
 
-        /* -------- Structured data: NewsArticle -------- */
         upsertScript("ld-news-article", {
             "@context": "https://schema.org",
             "@type": "NewsArticle",
@@ -1069,7 +922,6 @@
             "inLanguage": "en-BD"
         });
 
-        /* -------- Structured data: BreadcrumbList -------- */
         upsertScript("ld-breadcrumb", {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
@@ -1080,25 +932,9 @@
             ]
         });
 
-        /* -------- Hero bg (subtle blur, no layout cost) -------- */
-        var heroBg = document.getElementById("heroBg");
-        if (heroBg && item.image) {
-            heroBg.style.backgroundImage = "url('" + item.image + "')";
-        }
-
-        /* -------- Crumb + chips -------- */
         var crumbTitle = document.getElementById("crumbTitle");
         if (crumbTitle) crumbTitle.textContent = item.title;
 
-        var chipRow = document.getElementById("chipRow");
-        if (chipRow) {
-            chipRow.innerHTML =
-                '<span class="news-chip news-chip--cat"><i class="fa-solid fa-tag" aria-hidden="true"></i> ' +
-                esc(item.categoryLabel) + '</span>' +
-                '<span class="news-chip news-chip--new"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Update</span>';
-        }
-
-        /* -------- Title, lede, meta -------- */
         var titleEl = document.getElementById("title");
         if (titleEl) titleEl.textContent = item.title;
 
@@ -1113,7 +949,6 @@
         var readTime = document.getElementById("readTime");
         if (readTime) readTime.textContent = readMins + " min read";
 
-        /* -------- Cover figure -------- */
         var coverFig = document.getElementById("coverFig");
         var coverImg = document.getElementById("coverImg");
         if (coverFig && coverImg && item.image) {
@@ -1122,15 +957,12 @@
             coverFig.hidden = false;
         }
 
-        /* -------- Body -------- */
         var body = document.getElementById("body");
         if (body) body.innerHTML = item.body;
 
-        /* -------- Actions visible -------- */
         var actions = document.getElementById("articleActions");
         if (actions) actions.hidden = false;
 
-        /* -------- Share links -------- */
         var shareText = item.title + " — JP Express";
         var shareWa = document.getElementById("shareWa");
         var shareLi = document.getElementById("shareLi");
@@ -1142,55 +974,49 @@
 
         var copyBtn = document.getElementById("shareCopy");
         if (copyBtn) {
-            copyBtn.addEventListener("click", function () {
-                var done = function () {
+            copyBtn.addEventListener("click", function() {
+                var done = function() {
                     copyBtn.classList.add("is-done");
                     var old = copyBtn.innerHTML;
                     copyBtn.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
-                    setTimeout(function () {
+                    setTimeout(function() {
                         copyBtn.classList.remove("is-done");
                         copyBtn.innerHTML = old;
                     }, 1600);
                 };
                 if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(absoluteUrl).then(done, function () { });
+                    navigator.clipboard.writeText(absoluteUrl).then(done, function() {});
                 } else {
                     var ta = document.createElement("textarea");
                     ta.value = absoluteUrl;
                     document.body.appendChild(ta);
                     ta.select();
-                    try { document.execCommand("copy"); done(); } catch (e) { }
+                    try { document.execCommand("copy");
+                        done(); } catch (e) {}
                     document.body.removeChild(ta);
                 }
             });
         }
 
-        /* -------- Related (sidebar) -------- */
-        var related = MEDIA_NEWS
-            .filter(function (n) { return n.slug !== item.slug; })
-            .sort(function (a, b) {
+        var related = ITEMS
+            .filter(function(n) { return n.slug !== item.slug; })
+            .sort(function(a, b) {
                 var catA = a.category === item.category ? 1 : 0;
                 var catB = b.category === item.category ? 1 : 0;
                 if (catA !== catB) return catB - catA;
                 return b.date.localeCompare(a.date);
             });
 
-        // Sidebar shows 3 compact items
-        renderRelated(related.slice(0, 3), "sideRelated", "relatedList", true);
-
-        // Bottom grid shows exactly 4 cards (one full row on desktop)
-        renderBottomRelated(related.slice(0, 4), item);
+        renderRelated(related.slice(0, 3), "sideRelated", "relatedList");
+        renderBottomRelated(related.slice(0, 4));
         renderPrevNext(item);
     }
 
-    /* =========================================================
-       RELATED (SIDEBAR)
-       ========================================================= */
-    function renderRelated(items, wrapId, listId, compact) {
+    function renderRelated(items, wrapId, listId) {
         var wrap = document.getElementById(wrapId);
         var list = document.getElementById(listId);
         if (!wrap || !list || !items.length) return;
-        list.innerHTML = items.map(function (n) {
+        list.innerHTML = items.map(function(n) {
             return '<li>' +
                 '<a href="news-detail.html?slug=' + encodeURIComponent(n.slug) + '">' +
                 '<span class="news-side-thumb"><img src="' + esc(n.image) + '" alt="" width="80" height="60" loading="lazy" decoding="async"></span>' +
@@ -1205,18 +1031,12 @@
         wrap.hidden = false;
     }
 
-    /* =========================================================
-       RELATED (BOTTOM GRID — uses existing news card styles)
-       ========================================================= */
-    function renderBottomRelated(items, current) {
+    function renderBottomRelated(items) {
         var section = document.getElementById("bottomRelated");
         var grid = document.getElementById("bottomGrid");
         if (!section || !grid || !items.length) return;
 
-        // Show max 4 items so one full row appears on desktop
-        var list = items.slice(0, 4);
-
-        grid.innerHTML = list.map(function (n) {
+        grid.innerHTML = items.slice(0, 4).map(function(n) {
             var href = 'news-detail.html?slug=' + encodeURIComponent(n.slug);
             return '<article class="jp-news-card" data-category="' + esc(n.category) + '">' +
                 '<a class="jp-news-media" href="' + href + '" tabindex="-1" aria-hidden="true">' +
@@ -1237,14 +1057,11 @@
         section.hidden = false;
     }
 
-    /* =========================================================
-       PREV / NEXT
-       ========================================================= */
     function renderPrevNext(current) {
         var nav = document.getElementById("pnNav");
         if (!nav) return;
-        var sorted = MEDIA_NEWS.slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
-        var idx = sorted.findIndex(function (n) { return n.slug === current.slug; });
+        var sorted = ITEMS.slice().sort(function(a, b) { return b.date.localeCompare(a.date); });
+        var idx = sorted.findIndex(function(n) { return n.slug === current.slug; });
         if (idx < 0) return;
 
         var newer = idx > 0 ? sorted[idx - 1] : null;
@@ -1252,24 +1069,21 @@
         if (!newer && !older) return;
 
         nav.innerHTML =
-            (newer
-                ? '<a class="news-pn-item news-pn-prev" href="news-detail.html?slug=' + encodeURIComponent(newer.slug) + '">' +
+            (newer ?
+                '<a class="news-pn-item news-pn-prev" href="news-detail.html?slug=' + encodeURIComponent(newer.slug) + '">' +
                 '<span class="news-pn-dir"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Newer</span>' +
                 '<span class="news-pn-title">' + esc(newer.title) + '</span>' +
-                '</a>'
-                : '<span class="news-pn-item news-pn-empty" aria-hidden="true"></span>') +
-            (older
-                ? '<a class="news-pn-item news-pn-next" href="news-detail.html?slug=' + encodeURIComponent(older.slug) + '">' +
+                '</a>' :
+                '<span class="news-pn-item news-pn-empty" aria-hidden="true"></span>') +
+            (older ?
+                '<a class="news-pn-item news-pn-next" href="news-detail.html?slug=' + encodeURIComponent(older.slug) + '">' +
                 '<span class="news-pn-dir">Older <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>' +
                 '<span class="news-pn-title">' + esc(older.title) + '</span>' +
-                '</a>'
-                : '<span class="news-pn-item news-pn-empty" aria-hidden="true"></span>');
+                '</a>' :
+                '<span class="news-pn-item news-pn-empty" aria-hidden="true"></span>');
         nav.hidden = false;
     }
 
-    /* =========================================================
-       READING PROGRESS BAR
-       ========================================================= */
     function initProgress() {
         if (reduced) return;
         var bar = document.getElementById("newsProgress");
@@ -1277,6 +1091,7 @@
         if (!bar || !fill) return;
 
         var ticking = false;
+
         function update() {
             ticking = false;
             var doc = document.documentElement;
@@ -1285,19 +1100,17 @@
             var p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
             fill.style.transform = "scaleX(" + p + ")";
         }
-        window.addEventListener("scroll", function () {
-            if (!ticking) { ticking = true; requestAnimationFrame(update); }
+        window.addEventListener("scroll", function() {
+            if (!ticking) { ticking = true;
+                requestAnimationFrame(update); }
         }, { passive: true });
         window.addEventListener("resize", update);
         update();
     }
 
-    /* =========================================================
-       INIT
-       ========================================================= */
     function init() {
         var slug = new URLSearchParams(location.search).get("slug");
-        var item = slug ? MEDIA_NEWS.filter(function (n) { return n.slug === slug; })[0] : null;
+        var item = slug ? ITEMS.filter(function(n) { return n.slug === slug; })[0] : null;
 
         if (!item) { renderNotFound(slug); return; }
 

@@ -5,26 +5,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <!-- 01. Primary SEO (updated dynamically by JS per slug) -->
     <title>News | JP Express</title>
-    <meta name="description"
-        content="JP Express company news, milestones, service updates and announcements from Bangladesh.">
+    <meta name="description" content="JP Express company news, milestones, service updates and announcements from Bangladesh.">
     <meta name="author" content="JP Express">
     <meta name="publisher" content="JP Express">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1">
     <meta name="theme-color" content="#2B3990">
 
-    <!-- 02. Canonical (JS updates per slug) -->
     <link rel="canonical" href="https://www.jpex.com.bd/news-detail.html">
     <link rel="alternate" hreflang="en" href="https://www.jpex.com.bd/news-detail.html">
     <link rel="alternate" hreflang="x-default" href="https://www.jpex.com.bd/news-detail.html">
 
-    <!-- 03. Favicon -->
     <link rel="icon" type="image/png" href="assets/favicon.png">
     <link rel="apple-touch-icon" href="assets/favicon.png">
 
-    <!-- 04. Open Graph (JS updates title/desc/image/url) -->
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="JP Express">
     <meta property="og:title" content="News | JP Express">
@@ -36,26 +31,19 @@
     <meta property="og:image:alt" content="JP Express news">
     <meta property="og:locale" content="en_BD">
 
-    <!-- 05. Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="News | JP Express">
     <meta name="twitter:description" content="JP Express company news and updates.">
     <meta name="twitter:image" content="https://www.jpex.com.bd/assets/og-image.jpg">
 
-    <!-- 06. GEO -->
     <meta name="geo.region" content="BD-13">
     <meta name="geo.placename" content="Dhaka, Bangladesh">
 
-    <!-- 07. Performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <!-- 08. Fonts -->
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- 09. CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
@@ -63,173 +51,74 @@
 </head>
 
 <body>
-    <!-- Reading progress bar -->
     <div class="news-progress" id="newsProgress" aria-hidden="true"><span></span></div>
-    <header class="site-header" id="siteHeader">
 
-        <!-- Top Bar -->
+    <header class="site-header" id="siteHeader">
         <div class="topbar" id="topBar">
             <div class="container-fluid d-flex justify-content-between align-items-center gap-3">
                 <div class="topbar-left">
-                    <a href="tel:+8801681637836">
-                        <i class="fa-solid fa-phone"></i> +880 1681 637836
-                    </a>
-                    <a href="https://wa.me/8801681637836" target="_blank" rel="noopener">
-                        <i class="fa-brands fa-whatsapp"></i> WhatsApp
-                    </a>
-                    <a class="d-none d-sm-inline" href="mailto:jpexpress09@gmail.com">
-                        <i class="fa-solid fa-envelope"></i> info@jpex.com.bd
-                    </a>
+                    <a href="tel:+8801681637836"><i class="fa-solid fa-phone"></i> +880 1681 637836</a>
+                    <a href="https://wa.me/8801681637836" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                    <a class="d-none d-sm-inline" href="mailto:jpexpress09@gmail.com"><i class="fa-solid fa-envelope"></i> info@jpex.com.bd</a>
                 </div>
                 <div class="topbar-right">
-                    <button class="lang-switch jp-lang-trigger" type="button" aria-haspopup="dialog"
-                        aria-expanded="false" aria-label="Change language">
-                        <i class="fa-solid fa-globe" aria-hidden="true"></i>
-                        <span class="lang-cur notranslate" translate="no">English</span>
-                        <i class="fa-solid fa-chevron-down lang-caret" aria-hidden="true"></i>
-                    </button>
-                    <a class="d-none d-md-inline" href="login.html">
-                        <i class="fa-solid fa-circle-user"></i> Login <i class="fa-solid fa-angle-right"></i>
-                    </a>
+                    <button class="lang-switch jp-lang-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Change language">
+            <i class="fa-solid fa-globe" aria-hidden="true"></i>
+            <span class="lang-cur notranslate" translate="no">English</span>
+            <i class="fa-solid fa-chevron-down lang-caret" aria-hidden="true"></i>
+          </button>
+                    <a class="d-none d-md-inline" href="login.html"><i class="fa-solid fa-circle-user"></i> Login <i class="fa-solid fa-angle-right"></i></a>
                 </div>
             </div>
         </div>
 
-        <!-- Main Navbar -->
         <nav class="navbar navbar-expand-xl jp-navbar" aria-label="Main navigation">
             <div class="container-fluid">
                 <a class="navbar-brand p-0" href="index.html" aria-label="JP Express home">
                     <img src="assets/logo.png" alt="JP Express" class="brand-logo">
                 </a>
-
                 <div class="d-flex align-items-center gap-2 ms-auto order-xl-3">
-                    <a href="book-shipment.html" class="btn-header btn-header-red d-none d-lg-inline-flex">
-                        Book a Shipment
-                    </a>
-                    <a href="track-shipment.html" class="btn-header btn-header-outline d-none d-sm-inline-flex">
-                        Track Shipment
-                    </a>
-                    <a href="quote.html" class="btn-header btn-header-red d-none d-lg-inline-flex">
-                        Get a Quote <i class="fa-solid fa-arrow-right"></i>
-                    </a>
-                    <button class="navbar-toggler border-0 shadow-none ms-1" type="button" data-bs-toggle="offcanvas"
-                        data-bs-target="#jpMenu" aria-controls="jpMenu" aria-label="Open menu">
-                        <i class="fa-solid fa-bars"></i>
-                    </button>
+                    <a href="book-shipment.html" class="btn-header btn-header-red d-none d-lg-inline-flex">Book a Shipment</a>
+                    <a href="track-shipment.html" class="btn-header btn-header-outline d-none d-sm-inline-flex">Track Shipment</a>
+                    <a href="quote.html" class="btn-header btn-header-red d-none d-lg-inline-flex">Get a Quote <i class="fa-solid fa-arrow-right"></i></a>
+                    <button class="navbar-toggler border-0 shadow-none ms-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#jpMenu" aria-controls="jpMenu" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
                 </div>
-
                 <ul class="navbar-nav mx-auto d-none d-xl-flex align-items-center gap-1">
                     <li class="nav-item"><a class="nav-link active" href="index.html">Home</a></li>
                     <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
                     <li class="nav-item jp-dropdown">
-                        <a class="nav-link jp-dd-trigger" href="services.html" aria-haspopup="true">
-                            Services <i class="fa-solid fa-chevron-down"></i>
-                        </a>
-
+                        <a class="nav-link jp-dd-trigger" href="services.html" aria-haspopup="true">Services <i class="fa-solid fa-chevron-down"></i></a>
                         <div class="jp-dd-menu" role="menu" aria-label="Services">
-                            <a class="jp-dd-link" href="services/international-courier.html" role="menuitem">
-                                <span class="jp-dd-ico"><i class="fa-solid fa-plane"></i></span>
-                                <span class="jp-dd-txt"><strong>International Courier</strong><small>Documents &amp;
-                                        parcels
-                                        worldwide</small></span>
-                            </a>
-                            <a class="jp-dd-link" href="services/air-freight.html" role="menuitem">
-                                <span class="jp-dd-ico"><i class="fa-solid fa-plane-departure"></i></span>
-                                <span class="jp-dd-txt"><strong>Air Freight</strong><small>Fast cargo for commercial
-                                        shipments</small></span>
-                            </a>
-                            <a class="jp-dd-link" href="services/sea-freight.html" role="menuitem">
-                                <span class="jp-dd-ico"><i class="fa-solid fa-ship"></i></span>
-                                <span class="jp-dd-txt"><strong>Sea Freight</strong><small>FCL &amp; LCL for bulk
-                                        cargo</small></span>
-                            </a>
-                            <a class="jp-dd-link" href="services/export-logistics.html" role="menuitem">
-                                <span class="jp-dd-ico"><i class="fa-solid fa-boxes-packing"></i></span>
-                                <span class="jp-dd-txt"><strong>Export Logistics</strong><small>Documentation &amp;
-                                        export
-                                        support</small></span>
-                            </a>
-                            <a class="jp-dd-link" href="services/import-solutions.html" role="menuitem">
-                                <span class="jp-dd-ico"><i class="fa-solid fa-truck-ramp-box"></i></span>
-                                <span class="jp-dd-txt"><strong>Import Solutions</strong><small>Sourcing, customs &amp;
-                                        delivery</small></span>
-                            </a>
-                            <a class="jp-dd-all" href="services.html">View All Services <i
-                                    class="fa-solid fa-arrow-right"></i></a>
+                            <a class="jp-dd-link" href="services/international-courier.html" role="menuitem"><span class="jp-dd-ico"><i class="fa-solid fa-plane"></i></span><span class="jp-dd-txt"><strong>International Courier</strong><small>Documents &amp; parcels worldwide</small></span></a>
+                            <a class="jp-dd-link" href="services/air-freight.html" role="menuitem"><span class="jp-dd-ico"><i class="fa-solid fa-plane-departure"></i></span><span class="jp-dd-txt"><strong>Air Freight</strong><small>Fast cargo for commercial shipments</small></span></a>
+                            <a class="jp-dd-link" href="services/sea-freight.html" role="menuitem"><span class="jp-dd-ico"><i class="fa-solid fa-ship"></i></span><span class="jp-dd-txt"><strong>Sea Freight</strong><small>FCL &amp; LCL for bulk cargo</small></span></a>
+                            <a class="jp-dd-link" href="services/export-logistics.html" role="menuitem"><span class="jp-dd-ico"><i class="fa-solid fa-boxes-packing"></i></span><span class="jp-dd-txt"><strong>Export Logistics</strong><small>Documentation &amp; export support</small></span></a>
+                            <a class="jp-dd-link" href="services/import-solutions.html" role="menuitem"><span class="jp-dd-ico"><i class="fa-solid fa-truck-ramp-box"></i></span><span class="jp-dd-txt"><strong>Import Solutions</strong><small>Sourcing, customs &amp; delivery</small></span></a>
+                            <a class="jp-dd-all" href="services.html">View All Services <i class="fa-solid fa-arrow-right"></i></a>
                         </div>
                     </li>
-                    <!-- <li class="nav-item"><a class="nav-link" href="countries.html">Destinations</a></li> -->
                     <li class="nav-item jp-dropdown">
-                        <a class="nav-link jp-dd-trigger" href="industries.html" aria-haspopup="true">
-                            Industries <i class="fa-solid fa-chevron-down"></i>
-                        </a>
-
+                        <a class="nav-link jp-dd-trigger" href="industries.html" aria-haspopup="true">Industries <i class="fa-solid fa-chevron-down"></i></a>
                         <div class="jp-dd-menu" role="menu" aria-label="Industries">
-                            <a class="jp-dd-link" href="industries/garments-textiles.html" role="menuitem">
-                                <span class="jp-dd-ico"><i class="fa-solid fa-shirt"></i></span>
-                                <span class="jp-dd-txt"><strong>Garments Textile</strong><small>Apparel, fabrics &amp;
-                                        bulk RMG
-                                        exports</small></span>
-                            </a>
-                            <a class="jp-dd-link" href="industries/jute-products.html" role="menuitem">
-                                <span class="jp-dd-ico"><i class="fa-solid fa-seedling"></i></span>
-                                <span class="jp-dd-txt"><strong>Jute Products</strong><small>Eco-friendly fibre goods
-                                        &amp;
-                                        bags</small></span>
-                            </a>
-                            <a class="jp-dd-link" href="industries/leather-products.html" role="menuitem">
-                                <span class="jp-dd-ico"><i class="fa-solid fa-bag-shopping"></i></span>
-                                <span class="jp-dd-txt"><strong>Leather Products</strong><small>Footwear, bags &amp;
-                                        finished
-                                        leather</small></span>
-                            </a>
-                            <a class="jp-dd-link" href="industries/handicrafts.html" role="menuitem">
-                                <span class="jp-dd-ico"><i class="fa-solid fa-palette"></i></span>
-                                <span class="jp-dd-txt"><strong>Handicrafts</strong><small>Handmade &amp; fragile
-                                        artisan
-                                        goods</small></span>
-                            </a>
-                            <a class="jp-dd-link" href="industries/e-commerce.html" role="menuitem">
-                                <span class="jp-dd-ico"><i class="fa-solid fa-cart-shopping"></i></span>
-                                <span class="jp-dd-txt"><strong>E-commerce</strong><small>Cross-border orders &amp;
-                                        seller
-                                        shipping</small></span>
-                            </a>
-                            <a class="jp-dd-link" href="industries/manufacturing.html" role="menuitem">
-                                <span class="jp-dd-ico"><i class="fa-solid fa-industry"></i></span>
-                                <span class="jp-dd-txt"><strong>Manufacturing</strong><small>Machinery, parts &amp;
-                                        factory
-                                        cargo</small></span>
-                            </a>
-                            <a class="jp-dd-link" href="industries/buying-houses.html" role="menuitem">
-                                <span class="jp-dd-ico"><i class="fa-solid fa-handshake"></i></span>
-                                <span class="jp-dd-txt"><strong>Buying Houses</strong><small>Samples, orders &amp;
-                                        consolidation</small></span>
-                            </a>
-                            <a class="jp-dd-link" href="industries/smes.html" role="menuitem">
-                                <span class="jp-dd-ico"><i class="fa-solid fa-store"></i></span>
-                                <span class="jp-dd-txt"><strong>SMEs</strong><small>Affordable export for growing
-                                        businesses</small></span>
-                            </a>
-                            <a class="jp-dd-link" href="industries/corporate-businesses.html" role="menuitem">
-                                <span class="jp-dd-ico"><i class="fa-solid fa-building"></i></span>
-                                <span class="jp-dd-txt"><strong>Corporate Businesses</strong><small>Dedicated account
-                                        &amp; bulk
-                                        logistics</small></span>
-                            </a>
+                            <a class="jp-dd-link" href="industries/garments-textiles.html" role="menuitem"><span class="jp-dd-ico"><i class="fa-solid fa-shirt"></i></span><span class="jp-dd-txt"><strong>Garments Textile</strong><small>Apparel, fabrics &amp; bulk RMG exports</small></span></a>
+                            <a class="jp-dd-link" href="industries/jute-products.html" role="menuitem"><span class="jp-dd-ico"><i class="fa-solid fa-seedling"></i></span><span class="jp-dd-txt"><strong>Jute Products</strong><small>Eco-friendly fibre goods &amp; bags</small></span></a>
+                            <a class="jp-dd-link" href="industries/leather-products.html" role="menuitem"><span class="jp-dd-ico"><i class="fa-solid fa-bag-shopping"></i></span><span class="jp-dd-txt"><strong>Leather Products</strong><small>Footwear, bags &amp; finished leather</small></span></a>
+                            <a class="jp-dd-link" href="industries/handicrafts.html" role="menuitem"><span class="jp-dd-ico"><i class="fa-solid fa-palette"></i></span><span class="jp-dd-txt"><strong>Handicrafts</strong><small>Handmade &amp; fragile artisan goods</small></span></a>
+                            <a class="jp-dd-link" href="industries/e-commerce.html" role="menuitem"><span class="jp-dd-ico"><i class="fa-solid fa-cart-shopping"></i></span><span class="jp-dd-txt"><strong>E-commerce</strong><small>Cross-border orders &amp; seller shipping</small></span></a>
+                            <a class="jp-dd-link" href="industries/manufacturing.html" role="menuitem"><span class="jp-dd-ico"><i class="fa-solid fa-industry"></i></span><span class="jp-dd-txt"><strong>Manufacturing</strong><small>Machinery, parts &amp; factory cargo</small></span></a>
+                            <a class="jp-dd-link" href="industries/buying-houses.html" role="menuitem"><span class="jp-dd-ico"><i class="fa-solid fa-handshake"></i></span><span class="jp-dd-txt"><strong>Buying Houses</strong><small>Samples, orders &amp; consolidation</small></span></a>
+                            <a class="jp-dd-link" href="industries/smes.html" role="menuitem"><span class="jp-dd-ico"><i class="fa-solid fa-store"></i></span><span class="jp-dd-txt"><strong>SMEs</strong><small>Affordable export for growing businesses</small></span></a>
+                            <a class="jp-dd-link" href="industries/corporate-businesses.html" role="menuitem"><span class="jp-dd-ico"><i class="fa-solid fa-building"></i></span><span class="jp-dd-txt"><strong>Corporate Businesses</strong><small>Dedicated account &amp; bulk logistics</small></span></a>
+                        </div>
                     </li>
                     <li class="nav-item"><a class="nav-link" href="business.html">Business</a></li>
-                    <!-- <li class="nav-item"><a class="nav-link" href="pricing.html">Price</a></li> -->
                     <li class="nav-item"><a class="nav-link" href="offers.html">Offer</a></li>
                     <li class="nav-item"><a class="nav-link" href="media.html">Media</a></li>
-                    <!-- <li class="nav-item"><a class="nav-link" href="blog.html">Blog</a></li> -->
-                    <!-- <li class="nav-item"><a class="nav-link" href="resources.html">Resources</a></li> -->
                     <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
                 </ul>
             </div>
         </nav>
 
-        <!-- Mobile Offcanvas Menu -->
         <div class="offcanvas offcanvas-end" tabindex="-1" id="jpMenu" aria-labelledby="jpMenuLabel">
             <div class="offcanvas-header">
                 <img src="assets/logo.png" alt="JP Express" class="brand-logo" id="jpMenuLabel">
@@ -242,97 +131,49 @@
                     <li class="jp-m-dd">
                         <div class="jp-m-dd-row">
                             <a class="nav-link" href="services.html">Services</a>
-                            <button type="button" class="jp-m-dd-toggle" aria-expanded="false"
-                                aria-controls="jpSubServices" aria-label="Toggle services submenu">
-                                <i class="fa-solid fa-chevron-down"></i>
-                            </button>
+                            <button type="button" class="jp-m-dd-toggle" aria-expanded="false" aria-controls="jpSubServices" aria-label="Toggle services submenu"><i class="fa-solid fa-chevron-down"></i></button>
                         </div>
                         <div class="jp-m-sub" id="jpSubServices">
                             <ul>
-                                <li><a class="jp-sub-link" href="services/international-courier.html"><i
-                                            class="fa-solid fa-plane"></i>
-                                        International Courier</a></li>
-                                <li><a class="jp-sub-link" href="services/air-freight.html"><i
-                                            class="fa-solid fa-plane-departure"></i>
-                                        Air
-                                        Freight</a></li>
-                                <li><a class="jp-sub-link" href="services/sea-freight.html"><i
-                                            class="fa-solid fa-ship"></i> Sea
-                                        Freight</a></li>
-                                <li><a class="jp-sub-link" href="services/export-logistics.html"><i
-                                            class="fa-solid fa-boxes-packing"></i> Export
-                                        Logistics</a></li>
-                                <li><a class="jp-sub-link" href="services/import-solutions.html"><i
-                                            class="fa-solid fa-truck-ramp-box"></i>
-                                        Import Solutions</a></li>
+                                <li><a class="jp-sub-link" href="services/international-courier.html"><i class="fa-solid fa-plane"></i> International Courier</a></li>
+                                <li><a class="jp-sub-link" href="services/air-freight.html"><i class="fa-solid fa-plane-departure"></i> Air Freight</a></li>
+                                <li><a class="jp-sub-link" href="services/sea-freight.html"><i class="fa-solid fa-ship"></i> Sea Freight</a></li>
+                                <li><a class="jp-sub-link" href="services/export-logistics.html"><i class="fa-solid fa-boxes-packing"></i> Export Logistics</a></li>
+                                <li><a class="jp-sub-link" href="services/import-solutions.html"><i class="fa-solid fa-truck-ramp-box"></i> Import Solutions</a></li>
                             </ul>
                         </div>
                     </li>
-                    <!-- <li><a class="nav-link" href="countries.html">Destinations</a></li> -->
                     <li class="jp-m-dd">
                         <div class="jp-m-dd-row">
                             <a class="nav-link" href="industries.html">Industries</a>
-                            <button type="button" class="jp-m-dd-toggle" aria-expanded="false"
-                                aria-controls="jpSubServices" aria-label="Toggle services submenu">
-                                <i class="fa-solid fa-chevron-down"></i>
-                            </button>
+                            <button type="button" class="jp-m-dd-toggle" aria-expanded="false" aria-controls="jpSubIndustries" aria-label="Toggle industries submenu"><i class="fa-solid fa-chevron-down"></i></button>
                         </div>
-                        <div class="jp-m-sub" id="jpSubServices">
+                        <div class="jp-m-sub" id="jpSubIndustries">
                             <ul>
-                                <li><a class="jp-sub-link" href="industries/garments-textiles.html"><i
-                                            class="fa-solid fa-shirt"></i>
-                                        Garments Textile</a></li>
-                                <li><a class="jp-sub-link" href="industries/jute-products.html"><i
-                                            class="fa-solid fa-seedling"></i>
-                                        Jute Products</a></li>
-                                <li><a class="jp-sub-link" href="industries/leather-products.html"><i
-                                            class="fa-solid fa-bag-shopping"></i>
-                                        Leather Products</a></li>
-                                <li><a class="jp-sub-link" href="industries/e-commerce.html"><i
-                                            class="fa-solid fa-cart-shopping"></i>
-                                        E-commerce</a></li>
-                                <li><a class="jp-sub-link" href="industries/manufacturing.html"><i
-                                            class="fa-solid fa-industry"></i>
-                                        Manufacturing</a></li>
-                                <li><a class="jp-sub-link" href="industries/buying-houses.html"><i
-                                            class="fa-solid fa-handshake"></i>
-                                        Buying Houses</a></li>
-                                <li><a class="jp-sub-link" href="industries/smes.html"><i class="fa-solid fa-store"></i>
-                                        SMEs</a></li>
-                                <li><a class="jp-sub-link" href="industries/corporate-businesses.html"><i
-                                            class="fa-solid fa-building"></i>
-                                        Corporate Businesses</a></li>
+                                <li><a class="jp-sub-link" href="industries/garments-textiles.html"><i class="fa-solid fa-shirt"></i> Garments Textile</a></li>
+                                <li><a class="jp-sub-link" href="industries/jute-products.html"><i class="fa-solid fa-seedling"></i> Jute Products</a></li>
+                                <li><a class="jp-sub-link" href="industries/leather-products.html"><i class="fa-solid fa-bag-shopping"></i> Leather Products</a></li>
+                                <li><a class="jp-sub-link" href="industries/e-commerce.html"><i class="fa-solid fa-cart-shopping"></i> E-commerce</a></li>
+                                <li><a class="jp-sub-link" href="industries/manufacturing.html"><i class="fa-solid fa-industry"></i> Manufacturing</a></li>
+                                <li><a class="jp-sub-link" href="industries/buying-houses.html"><i class="fa-solid fa-handshake"></i> Buying Houses</a></li>
+                                <li><a class="jp-sub-link" href="industries/smes.html"><i class="fa-solid fa-store"></i> SMEs</a></li>
+                                <li><a class="jp-sub-link" href="industries/corporate-businesses.html"><i class="fa-solid fa-building"></i> Corporate Businesses</a></li>
                             </ul>
                         </div>
                     </li>
-
                     <li><a class="nav-link" href="business.html">Business</a></li>
                     <li><a class="nav-link" href="offers.html">Offer</a></li>
                     <li><a class="nav-link" href="media.html">Media</a></li>
-                    <!-- <li><a class="nav-link" href="blog.html">Blog</a></li> -->
-                    <!-- <li><a class="nav-link" href="resources.html">Resources</a></li> -->
                     <li><a class="nav-link" href="contact.html">Contact</a></li>
                 </ul>
-                <button class="lang-switch lang-switch--menu jp-lang-trigger" type="button" aria-haspopup="dialog"
-                    aria-expanded="false" aria-label="Change language">
-                    <span class="lang-menu-l"><i class="fa-solid fa-globe" aria-hidden="true"></i> Language</span>
-                    <span class="lang-menu-r"><b class="lang-cur notranslate" translate="no">English</b>
-                        <i class="fa-solid fa-chevron-down lang-caret" aria-hidden="true"></i></span>
-                </button>
-
+                <button class="lang-switch lang-switch--menu jp-lang-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Change language">
+          <span class="lang-menu-l"><i class="fa-solid fa-globe" aria-hidden="true"></i> Language</span>
+          <span class="lang-menu-r"><b class="lang-cur notranslate" translate="no">English</b> <i class="fa-solid fa-chevron-down lang-caret" aria-hidden="true"></i></span>
+        </button>
                 <div class="d-grid gap-2 mt-4">
-                    <a class="btn-header btn-header-outline justify-content-center" href="book-shipment.html"
-                        data-bs-dismiss="offcanvas">
-                        Book a Shipment
-                    </a>
-                    <a class="btn-header btn-header-outline justify-content-center" href="track-shipment.html"
-                        data-bs-dismiss="offcanvas">
-                        Track Shipment
-                    </a>
-                    <a class="btn-header btn-header-red justify-content-center" href="quote.html"
-                        data-bs-dismiss="offcanvas">
-                        Get a Quote
-                    </a>
+                    <a class="btn-header btn-header-outline justify-content-center" href="book-shipment.html" data-bs-dismiss="offcanvas">Book a Shipment</a>
+                    <a class="btn-header btn-header-outline justify-content-center" href="track-shipment.html" data-bs-dismiss="offcanvas">Track Shipment</a>
+                    <a class="btn-header btn-header-red justify-content-center" href="quote.html" data-bs-dismiss="offcanvas">Get a Quote</a>
                 </div>
             </div>
         </div>
@@ -340,7 +181,6 @@
 
     <main id="main">
 
-        <!-- ============ MEDIA HERO ============ -->
         <section class="hero page-hero media-hero" aria-labelledby="mediaTitle">
             <div class="hero-bg"></div>
             <div class="container-fluid position-relative">
@@ -355,29 +195,18 @@
                     <h1 id="title" class="news-h1">Loading…</h1>
                     <p class="news-lede" id="lede"></p>
                     <div class="news-meta-row">
-                        <span class="news-meta-item">
-                            <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-                            <time id="pubDate" datetime=""></time>
-                        </span>
-                        <span class="news-meta-item">
-                            <i class="fa-regular fa-clock" aria-hidden="true"></i>
-                            <span id="readTime">— min read</span>
-                        </span>
-                        <span class="news-meta-item">
-                            <i class="fa-regular fa-building" aria-hidden="true"></i>
-                            <span>JP Express Editorial</span>
-                        </span>
+                        <span class="news-meta-item"><i class="fa-regular fa-calendar" aria-hidden="true"></i><time id="pubDate" datetime=""></time></span>
+                        <span class="news-meta-item"><i class="fa-regular fa-clock" aria-hidden="true"></i><span id="readTime">— min read</span></span>
+                        <span class="news-meta-item"><i class="fa-regular fa-building" aria-hidden="true"></i><span>JP Express Editorial</span></span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ============ ARTICLE BODY ============ -->
         <section class="news-body-wrap" aria-label="Article content">
             <div class="container-fluid">
                 <div class="news-layout">
 
-                    <!-- MAIN -->
                     <article class="news-main" id="article">
                         <figure class="news-cover" id="coverFig" hidden>
                             <img id="coverImg" src="" alt="" width="1200" height="675" loading="eager" decoding="async">
@@ -386,56 +215,31 @@
 
                         <div class="news-prose" id="body"></div>
 
-                        <!-- Share / actions -->
                         <div class="news-actions" id="articleActions" hidden>
                             <div class="news-share" role="group" aria-label="Share this article">
                                 <span class="news-share-label">Share</span>
-                                <a class="news-share-btn wa" id="shareWa" target="_blank" rel="noopener"
-                                    aria-label="Share on WhatsApp">
-                                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                                </a>
-                                <a class="news-share-btn li" id="shareLi" target="_blank" rel="noopener"
-                                    aria-label="Share on LinkedIn">
-                                    <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
-                                </a>
-                                <a class="news-share-btn fb" id="shareFb" target="_blank" rel="noopener"
-                                    aria-label="Share on Facebook">
-                                    <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
-                                </a>
-                                <button class="news-share-btn cp" id="shareCopy" type="button" aria-label="Copy link">
-                                    <i class="fa-solid fa-link" aria-hidden="true"></i>
-                                </button>
+                                <a class="news-share-btn wa" id="shareWa" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
+                                <a class="news-share-btn li" id="shareLi" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a>
+                                <a class="news-share-btn fb" id="shareFb" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+                                <button class="news-share-btn cp" id="shareCopy" type="button" aria-label="Copy link"><i class="fa-solid fa-link" aria-hidden="true"></i></button>
                             </div>
-                            <a class="news-back-btn" href="media.html#news">
-                                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Media
-                            </a>
+                            <a class="news-back-btn" href="media.html#news"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Media</a>
                         </div>
 
-                        <!-- Prev / Next -->
                         <nav class="news-pn" id="pnNav" aria-label="More articles" hidden></nav>
                     </article>
 
-                    <!-- SIDEBAR -->
                     <aside class="news-side" aria-label="Related content">
                         <div class="news-side-card" id="sideRelated" hidden>
-                            <h2 class="news-side-title"><i class="fa-solid fa-newspaper" aria-hidden="true"></i> Related
-                                News</h2>
+                            <h2 class="news-side-title"><i class="fa-solid fa-newspaper" aria-hidden="true"></i> Related News</h2>
                             <ul class="news-side-list" id="relatedList"></ul>
                         </div>
-
                         <div class="news-side-card news-side-cta">
-                            <h2 class="news-side-title"><i class="fa-solid fa-headset" aria-hidden="true"></i> Need
-                                Help?</h2>
+                            <h2 class="news-side-title"><i class="fa-solid fa-headset" aria-hidden="true"></i> Need Help?</h2>
                             <p>Talk to our team for shipping quotes, pickups or export documentation support.</p>
                             <div class="news-side-actions">
-                                <a class="btn-main btn-red" href="quote.html">
-                                    <i class="fa-solid fa-calculator" aria-hidden="true"></i> Get a Quote
-                                </a>
-                                <a class="btn-main btn-dark-outline"
-                                    href="https://wa.me/8801681637836?text=Hi%20JP%20Express%2C%20I%20have%20a%20question%20about%20a%20news%20update."
-                                    target="_blank" rel="noopener">
-                                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp
-                                </a>
+                                <a class="btn-main btn-red" href="quote.html"><i class="fa-solid fa-calculator" aria-hidden="true"></i> Get a Quote</a>
+                                <a class="btn-main btn-dark-outline" href="https://wa.me/8801681637836?text=Hi%20JP%20Express%2C%20I%20have%20a%20question%20about%20a%20news%20update." target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
                             </div>
                         </div>
                     </aside>
@@ -443,7 +247,6 @@
             </div>
         </section>
 
-        <!-- ============ RELATED BOTTOM ============ -->
         <section class="news-related-section" id="bottomRelated" hidden aria-labelledby="bottomRelatedT">
             <div class="container-fluid">
                 <div class="jp-section-head center">
@@ -453,41 +256,136 @@
                 </div>
                 <div class="jp-news-grid" id="bottomGrid"></div>
                 <div class="news-bottom-cta">
-                    <a class="btn-main btn-red" href="media.html#news">
-                        <i class="fa-solid fa-newspaper" aria-hidden="true"></i> View All News
-                    </a>
+                    <a class="btn-main btn-red" href="media.html#news"><i class="fa-solid fa-newspaper" aria-hidden="true"></i> View All News</a>
                 </div>
             </div>
         </section>
 
+        <!-- ============================================================
+         ARTICLE SOURCES (all news content + image links live here)
+         The JS only reads these blocks to fill the page for ?slug=...
+         ============================================================ -->
+        <div id="articleSources" hidden>
+
+            <article data-slug="service-updates" data-date="2026-08-20" data-category="services" data-category-label="Services" data-summary="New routes, faster processing and improved shipment visibility for our customers." data-image="assets/hero-banner2.jpg" data-image-alt="JP Express service updates announcement">
+                <h2 class="nd-h">JP Express service updates</h2>
+                <div class="nd-body">
+                    <p>We have introduced new routes, faster processing and improved shipment visibility for our customers. This update is part of our ongoing investment in a faster, more transparent international courier experience from Bangladesh.</p>
+                    <h2>What has changed</h2>
+                    <ul>
+                        <li>New consolidated routes reduce handling steps for major destinations.</li>
+                        <li>Faster processing at our Dhaka origin facility.</li>
+                        <li>Improved shipment visibility with more frequent status updates.</li>
+                    </ul>
+                    <h2>What this means for you</h2>
+                    <p>Shipments booked on the updated routes may see earlier pickup cut-offs and clearer tracking information. Estimated transit times for the affected destinations remain within the ranges published on our country pages, and in many cases
+                        the door-to-door experience is more predictable.</p>
+                    <blockquote>Our aim is simple: fewer surprises, faster replies and clear tracking from pickup to delivery.</blockquote>
+                    <h2>Action for active shipments</h2>
+                    <p>If you have an active shipment, please continue to track it using your tracking number. For anything unclear, contact our support desk with your tracking number and we will check the latest update for you.</p>
+                    <h2>Need a quote?</h2>
+                    <p>Request a quote for your next shipment and our team will confirm service, price, documents and pickup options for your route.</p>
+                </div>
+            </article>
+
+            <article data-slug="new-destination" data-date="2026-08-15" data-category="announcements" data-category-label="Announcements" data-summary="We have expanded our international courier network to South Korea with reliable transit times." data-image="assets/hero-banner3.jpg"
+                data-image-alt="New destination South Korea shipping route">
+                <h2 class="nd-h">New destination added: South Korea</h2>
+                <div class="nd-body">
+                    <p>JP Express is pleased to announce that South Korea is now a supported destination on our international courier network. This route is suitable for documents, personal parcels and small commercial shipments.</p>
+                    <h2>Service overview</h2>
+                    <ul>
+                        <li>International courier with reliable estimated transit times.</li>
+                        <li>Door-to-door delivery in major Korean cities.</li>
+                        <li>Support for personal and commercial shipments with the correct documents.</li>
+                    </ul>
+                    <h2>Documents and restrictions</h2>
+                    <p>Food, agricultural items, medicines and cosmetics in volume are subject to Korean import rules and may need additional documentation. Always confirm with our team before booking restricted categories.</p>
+                </div>
+            </article>
+
+            <article data-slug="office-event" data-date="2026-08-10" data-category="events" data-category-label="Events" data-summary="Our operations team completed a training program on international documentation and compliance." data-image="assets/stroy.jpg" data-image-alt="JP Express team training event">
+                <h2 class="nd-h">JP Express team training event</h2>
+                <div class="nd-body">
+                    <p>Our operations and customer support teams completed a focused training program covering international documentation, compliance and handling of restricted categories.</p>
+                    <h2>Why this matters</h2>
+                    <p>Accurate documentation is one of the most common reasons a shipment is delayed at customs. By investing in regular team training, we reduce avoidable delays and give clearer guidance to customers before booking.</p>
+                    <h2>What was covered</h2>
+                    <ul>
+                        <li>Commercial invoice and packing list accuracy</li>
+                        <li>Destination-specific requirements for common routes</li>
+                        <li>Restricted and prohibited item handling</li>
+                        <li>Clear communication with customers at pickup and delivery</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article data-slug="customs-update" data-date="2026-08-05" data-category="operations" data-category-label="Operations" data-summary="Important changes to export documentation requirements for selected destinations." data-image="assets/business-solution.jpg"
+                data-image-alt="Updated customs documentation guidelines">
+                <h2 class="nd-h">Updated customs documentation guidelines</h2>
+                <div class="nd-body">
+                    <p>We have updated our internal customs documentation guidelines for selected destinations. The changes are designed to reduce avoidable holds and improve clearance consistency.</p>
+                    <h2>What to prepare</h2>
+                    <ul>
+                        <li>Clear and accurate description of contents</li>
+                        <li>Declared value consistent with the goods</li>
+                        <li>Correct recipient details, including a reachable phone number</li>
+                        <li>Product-specific certificates where required by the destination</li>
+                    </ul>
+                    <h2>Reminder</h2>
+                    <p>Customs rules change. Always confirm current requirements with our team before booking shipments that fall under restricted categories.</p>
+                </div>
+            </article>
+
+            <article data-slug="partnership" data-date="2026-07-28" data-category="announcements" data-category-label="Announcements" data-summary="We have partnered with a leading global carrier to improve transit times and service coverage." data-image="assets/container-ship.png"
+                data-image-alt="New logistics partnership announcement">
+                <h2 class="nd-h">New logistics partnership announced</h2>
+                <div class="nd-body">
+                    <p>JP Express has partnered with a leading global carrier to improve transit times and expand service coverage for our commercial and personal shipments.</p>
+                    <h2>What improves</h2>
+                    <ul>
+                        <li>Broader destination coverage</li>
+                        <li>More predictable transit times on key routes</li>
+                        <li>Improved visibility for commercial cargo</li>
+                    </ul>
+                    <p>Existing bookings continue without disruption. New bookings will progressively benefit from the expanded network.</p>
+                </div>
+            </article>
+
+            <article data-slug="eid-schedule" data-date="2026-07-20" data-category="operations" data-category-label="Operations" data-summary="Adjusted pickup and delivery schedules during the Eid holiday period. Plan your shipments accordingly." data-image="assets/domestic-02.jpg"
+                data-image-alt="Eid holiday shipment schedule announcement">
+                <h2 class="nd-h">Eid holiday shipment schedule</h2>
+                <div class="nd-body">
+                    <p>Pickup and delivery schedules are adjusted during the Eid holiday period. Please plan shipments accordingly and confirm timing with our team for time-sensitive items.</p>
+                    <h2>Key points</h2>
+                    <ul>
+                        <li>Some routes may have a shortened daily cut-off.</li>
+                        <li>Deliveries to certain destinations may take longer than usual.</li>
+                        <li>Customer support remains available during the holiday hotline hours.</li>
+                    </ul>
+                    <p>Book early where possible. For urgent shipments, contact our team and we will confirm the best available option for your route.</p>
+                </div>
+            </article>
+
+        </div>
+
     </main>
 
-    <!-- ======= FOOTER ========== -->
     <footer class="footer">
         <div class="container-fluid">
             <div class="row g-4 py-5">
-
-                <!-- Brand Column -->
                 <div class="col-lg-3">
                     <img src="assets/logo.png" alt="JP Express" class="footer-logo">
                     <p>International courier, export logistics and global shipping platform from Bangladesh.</p>
                     <div class="footer-social">
-                        <a href="https://www.facebook.com/jpexpress.com.bd" target="_blank" aria-label="Facebook"><i
-                                class="fa-brands fa-facebook-f"></i></a>
-                        <a href="https://www.instagram.com/jpexpress.com.bd" target="_blank" aria-label="Instagram"><i
-                                class="fa-brands fa-instagram"></i></a>
-                        <a href="https://www.linkedin.com/company/jpexpress" target="_blank" aria-label="LinkedIn"><i
-                                class="fa-brands fa-linkedin-in"></i></a>
-                        <a href="https://x.com/JPExpress25" target="_blank" aria-label="X"><i
-                                class="fa-brands fa-x-twitter"></i></a>
-                        <a href="https://www.tiktok.com/@jpexpress.com.bd" target="_blank" aria-label="TikTok"><i
-                                class="fa-brands fa-tiktok"></i></a>
-                        <a href="https://www.youtube.com/@jpexpressbd" target="_blank" aria-label="YouTube"><i
-                                class="fa-brands fa-youtube"></i></a>
+                        <a href="https://www.facebook.com/jpexpress.com.bd" target="_blank" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="https://www.instagram.com/jpexpress.com.bd" target="_blank" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="https://www.linkedin.com/company/jpexpress" target="_blank" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                        <a href="https://x.com/JPExpress25" target="_blank" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+                        <a href="https://www.tiktok.com/@jpexpress.com.bd" target="_blank" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                        <a href="https://www.youtube.com/@jpexpressbd" target="_blank" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
                     </div>
                 </div>
-
-                <!-- About Links -->
                 <div class="col-6 col-lg-2">
                     <h3>About</h3>
                     <a href="about.html">About Us</a>
@@ -496,8 +394,6 @@
                     <a href="careers.html">Careers</a>
                     <a href="contact.html">Contact</a>
                 </div>
-
-                <!-- Services Links -->
                 <div class="col-6 col-lg-2">
                     <h3>Services</h3>
                     <a href="services/international-courier.html">International Courier</a>
@@ -506,42 +402,24 @@
                     <a href="services/export-logistics.html">Export Logistics</a>
                     <a href="services/import-solutions.html">Import Solutions</a>
                 </div>
-
-                <!-- Resources Links -->
                 <div class="col-6 col-lg-2">
                     <h3>Resources</h3>
                     <a href="countries.html">Destinations</a>
                     <a href="resources.html">Resources</a>
                     <a href="shipping-guides.html">Shipping Guides</a>
-                    <!-- <a href="offers.html">Offer</a> -->
-                    <!-- <a href="media.html">Media</a> -->
                     <a href="blog.html">Blog</a>
                     <a href="faq.html">FAQ</a>
                 </div>
-
-                <!-- Contact Info -->
                 <div class="col-6 col-lg-3 footer-contact">
                     <h3>Contact</h3>
-                    <a href="tel:+8801681637836">
-                        <i class="fa-solid fa-phone"></i> Hotline: +8801681637836 (9am to 11pm)
-                    </a>
-                    <a href="mailto:jpexpress09@gmail.com">
-                        <i class="fa-solid fa-envelope"></i> info@jpex.com.bd | jpexpress09@gmail.com
-                    </a>
-                    <a href="contact.html">
-                        <i class="fa-solid fa-location-dot"></i> House-23, Road-118, Gulshan-1, Dhaka-1212, Bangladesh.
-                    </a>
+                    <a href="tel:+8801681637836"><i class="fa-solid fa-phone"></i> Hotline: +8801681637836 (9am to 11pm)</a>
+                    <a href="mailto:jpexpress09@gmail.com"><i class="fa-solid fa-envelope"></i> info@jpex.com.bd | jpexpress09@gmail.com</a>
+                    <a href="contact.html"><i class="fa-solid fa-location-dot"></i> House-23, Road-118, Gulshan-1, Dhaka-1212, Bangladesh.</a>
                 </div>
-
             </div>
-
-            <!-- Footer Bottom -->
             <div class="footer-bottom d-flex flex-column flex-md-row justify-content-between gap-2 py-3">
                 <span>© 2026 JP Express. All rights reserved.</span>
-
-                <span class="footer-dev">Developed by <a href="https://stitbd.com/" target="_blank" rel="noopener">STIT
-                        BD</a></span>
-
+                <span class="footer-dev">Developed by <a href="https://stitbd.com/" target="_blank" rel="noopener">STIT BD</a></span>
                 <div class="footer-legal">
                     <a href="terms-and-conditions.html">Terms & Conditions</a>
                     <a href="privacy-policy.html">Privacy Policy</a>
@@ -552,35 +430,23 @@
         </div>
     </footer>
 
-    <!-- ============ FLOATING ACTIONS ============ -->
     <div class="fab-side" id="fabSide" aria-label="Quick contact actions">
-        <a href="#top" class="fab-top" data-tip="Back to top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"
-                aria-hidden="true"></i></a>
-        <a href="quote.html" class="fab-quote" data-tip="Get a quote" aria-label="Get a quote"><i
-                class="fa-solid fa-calculator" aria-hidden="true"></i></a>
-        <a href="https://wa.me/8801681637836?text=Hi%20JP%20Express%2C%20I%27d%20like%20to%20ask%20about%20a%20shipment."
-            target="_blank" rel="noopener" class="fab-wa wa-link"
-            data-wa-text="Hi JP Express, I'd like to ask about a shipment." data-tip="WhatsApp"
+        <a href="#top" class="fab-top" data-tip="Back to top" aria-label="Back to top"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a>
+        <a href="quote.html" class="fab-quote" data-tip="Get a quote" aria-label="Get a quote"><i class="fa-solid fa-calculator" aria-hidden="true"></i></a>
+        <a href="https://wa.me/8801681637836?text=Hi%20JP%20Express%2C%20I%27d%20like%20to%20ask%20about%20a%20shipment." target="_blank" rel="noopener" class="fab-wa wa-link" data-wa-text="Hi JP Express, I'd like to ask about a shipment." data-tip="WhatsApp"
             aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
-        <a href="tel:+8801681637836" class="fab-call" data-tip="Call us" aria-label="Call us"><i
-                class="fa-solid fa-phone" aria-hidden="true"></i></a>
+        <a href="tel:+8801681637836" class="fab-call" data-tip="Call us" aria-label="Call us"><i class="fa-solid fa-phone" aria-hidden="true"></i></a>
     </div>
 
     <nav class="fab-bar" aria-label="Mobile quick actions">
         <a href="index.html" class="bar-home"><i class="fa-solid fa-house" aria-hidden="true"></i>Home</a>
         <a href="track-shipment.html"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Track</a>
         <a href="quote.html"><i class="fa-solid fa-calculator" aria-hidden="true"></i>Quote</a>
-        <a href="https://wa.me/8801681637836?text=Hi%20JP%20Express%2C%20I%27d%20like%20to%20ask%20about%20a%20shipment."
-            target="_blank" rel="noopener" class="wa-link"
-            data-wa-text="Hi JP Express, I'd like to ask about a shipment." aria-label="Chat on WhatsApp"><i
-                class="fa-brands fa-whatsapp" aria-hidden="true"></i>WhatsApp</a>
-        <a href="login.html" class="bar-login" aria-label="Customer login"><i class="fa-solid fa-circle-user"
-                aria-hidden="true"></i>Login</a>
+        <a href="https://wa.me/8801681637836?text=Hi%20JP%20Express%2C%20I%27d%20like%20to%20ask%20about%20a%20shipment." target="_blank" rel="noopener" class="wa-link" data-wa-text="Hi JP Express, I'd like to ask about a shipment." aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>WhatsApp</a>
+        <a href="login.html" class="bar-login" aria-label="Customer login"><i class="fa-solid fa-circle-user" aria-hidden="true"></i>Login</a>
     </nav>
 
-    <!-- ============ SCRIPTS ============ -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="js/data.js"></script>
     <script src="js/main.js"></script>
     <script src="js/media.js"></script>
 </body>
