@@ -10,13 +10,48 @@
 (function () {
     'use strict';
 
+    var PAGE_FILES = {
+        dashboard: 'dashboard.html',
+        shipments: 'shipments.html',
+        create: 'create-shipment.html',
+        tracking: 'track-shipment.html',
+        quotes: 'quotes.html',
+        contacts: 'contacts.html',
+        family: 'family.html',
+        documents: 'documents.html',
+        billing: 'billing.html',
+        notifications: 'notifications.html',
+        support: 'support.html',
+        profile: 'profile.html',
+        activity: 'activity.html'
+    };
+    var IN_PORTAL_DIR = /\/portal\/[^/]*$/i.test(location.pathname);
+    var ROOT = IN_PORTAL_DIR ? '../' : '';
+    var PORTAL = IN_PORTAL_DIR ? '' : 'portal/';
+    function pageUrl(id, query) {
+        var file = PAGE_FILES[id] || PAGE_FILES.dashboard;
+        return PORTAL + file + (query || '');
+    }
+    function detectPage() {
+        var attr = document.documentElement.getAttribute('data-portal-page');
+        if (attr && PAGE_FILES[attr]) return attr;
+        var file = location.pathname.split('/').pop().toLowerCase();
+        for (var k in PAGE_FILES) {
+            if (PAGE_FILES[k].toLowerCase() === file) return k;
+        }
+        var h = location.hash.replace('#', '');
+        return PAGE_FILES[h] ? h : 'dashboard';
+    }
+
     /* TEMPORARY demo guard: replace with real server-side auth when the Laravel API is ready */
     var SESSION_KEY = 'jpx_session';
+    var WIZ_KEY = 'jpx_portal_wiz';
+    var FLASH_KEY = 'jpx_portal_flash';
     function hasSession() {
         try { return !!(localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY)); }
         catch (e) { return true; }
     }
-    if (!hasSession()) { location.replace('login.html'); return; }
+    if (!hasSession()) { location.replace(ROOT + 'login.html'); return; }
 
     var PORTAL_CONFIG = {
         apiBase: '',                 /* e.g. '/api/portal'  ('' = demo mode, local sample data) */
@@ -349,6 +384,34 @@
         toastEl.className = 'toast show' + (tone ? ' ' + tone : '');
         toastEl.textContent = msg;
         clearTimeout(toast.t); toast.t = setTimeout(function () { toastEl.classList.remove('show'); }, 3400);
+    }
+    function setFlash(obj) { try { sessionStorage.setItem(FLASH_KEY, JSON.stringify(obj)); } catch (e) { } }
+    function popFlash() {
+        try {
+            var raw = sessionStorage.getItem(FLASH_KEY);
+            if (!raw) return null;
+            sessionStorage.removeItem(FLASH_KEY);
+            return JSON.parse(raw);
+        } catch (e) { return null; }
+    }
+    function toastOrFlash(msg, tone, targetRoute) {
+        if (!targetRoute || targetRoute === route) toast(msg, tone);
+        else setFlash({ toast: { msg: msg, tone: tone || '' } });
+    }
+    function saveWiz() {
+        try {
+            if (wiz) sessionStorage.setItem(WIZ_KEY, JSON.stringify({ account: DB.active, wiz: wiz }));
+            else sessionStorage.removeItem(WIZ_KEY);
+        } catch (e) { }
+    }
+    function loadWiz() {
+        try {
+            var raw = sessionStorage.getItem(WIZ_KEY);
+            if (!raw) return null;
+            var d = JSON.parse(raw);
+            if (d && d.account === DB.active && d.wiz) return d.wiz;
+        } catch (e) { }
+        return null;
     }
     function badge(status) { var s = STATUS[status] || STATUS.booked; return '<span class="badge ' + s.cls + '"><i class="dot"></i>' + esc(s.label) + '</span>'; }
 
@@ -701,7 +764,7 @@
         var quick = [
             { l: 'Create shipment', s: 'Book a pickup', ic: 'fa-circle-plus', t: 'orange', nav: 'create', p: 'ship.create' },
             { l: 'Track shipment', s: 'Live status', ic: 'fa-location-crosshairs', t: 'blue', nav: 'tracking', p: 'track' },
-            { l: 'Get a quote', s: 'Estimate the cost', ic: 'fa-calculator', t: 'violet', link: 'quote.html', p: 'quote' },
+            { l: 'Get a quote', s: 'Estimate the cost', ic: 'fa-calculator', t: 'violet', link: ROOT + 'quote.html', p: 'quote' },
             { l: 'Add sender', s: 'Save pickup details', ic: 'fa-house-user', t: 'green', act: 'addContact', type: 'sender', p: 'contacts' },
             { l: 'Add receiver', s: 'Save delivery details', ic: 'fa-location-dot', t: 'green', act: 'addContact', type: 'receiver', p: 'contacts' },
             { l: 'Make payment', s: 'Pay open invoices', ic: 'fa-credit-card', t: 'amber', nav: 'billing', p: 'billing.pay' },
@@ -715,8 +778,8 @@
 
             '<section class="hero"><div class="hero-copy"><span class="hero-tag"><i class="fa-solid fa-earth-asia"></i> GLOBAL SHIPPING, MADE SIMPLE</span>' +
             '<h2>Your next shipment starts right here.</h2><p>Pick a saved sender and receiver, enter the weight, and book in under a minute.</p>' +
-            '<div class="hero-actions">' + (can('ship.create') ? '<a class="btn btn-white" href="#create" data-nav="create">Book a shipment <i class="fa-solid fa-arrow-right"></i></a>' : '') +
-            (can('track') ? '<a class="btn btn-outline-w" href="#tracking" data-nav="tracking"><i class="fa-solid fa-location-dot"></i> Track parcel</a>' : '') + '</div></div>' +
+            '<div class="hero-actions">' + (can('ship.create') ? '<a class="btn btn-white" href="' + pageUrl('create') + '" data-nav="create">Book a shipment <i class="fa-solid fa-arrow-right"></i></a>' : '') +
+            (can('track') ? '<a class="btn btn-outline-w" href="' + pageUrl('tracking') + '" data-nav="tracking"><i class="fa-solid fa-location-dot"></i> Track parcel</a>' : '') + '</div></div>' +
             '<div class="hero-art" aria-hidden="true"><canvas id="heroCanvas"></canvas></div></section>' +
 
             '<section class="stats">' + stats.map(function (s) {
@@ -755,7 +818,7 @@
     function avTone(n) { return ['peach', 'lilac', 'mint', 'sky'][String(n).length % 4]; }
 
     /* ---------- Profile photos (assets/customer/) ---------- */
-    var PHOTO_DIR = 'assets/customer/';
+    var PHOTO_DIR = ROOT + 'assets/customer/';
     var PHOTO_POOL = ['01.jpg', '02.jpg', '06.jpg', '03.jpg', '04.jpg', '05.jpg', '07.jpg', '08.jpg'];
     var PHOTOS = {
         'rahim khan': '01.jpg',
@@ -822,7 +885,7 @@
         var sh = A().shipments, c = function (f) { var o = filterState.status; filterState.status = f; var n = sh.filter(matchFilter).length; filterState.status = o; return n; };
         var oldQ = filterState.q; filterState.q = ''; var counts = { all: c('all'), active: c('active'), transit: c('transit'), pending: c('pending'), delivered: c('delivered') }; filterState.q = oldQ;
         var chips = [['all', 'All'], ['active', 'Active'], ['transit', 'In transit'], ['pending', 'Pending'], ['delivered', 'Delivered']];
-        return pageHead('SHIPMENT MANAGEMENT', 'My shipments', 'Every shipment in ' + A().name + ', in one place.', can('ship.create') ? '<a class="btn btn-primary" href="#create" data-nav="create"><i class="fa-solid fa-plus"></i> Create shipment</a>' : '') +
+        return pageHead('SHIPMENT MANAGEMENT', 'My shipments', 'Every shipment in ' + A().name + ', in one place.', can('ship.create') ? '<a class="btn btn-primary" href="' + pageUrl('create') + '" data-nav="create"><i class="fa-solid fa-plus"></i> Create shipment</a>' : '') +
             '<div class="toolbar"><label class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="shipSearch" type="search" placeholder="Search ID, city, receiver or item" value="' + esc(filterState.q) + '" aria-label="Search shipments"></label></div>' +
             '<div class="chips scroll-x" role="tablist" aria-label="Filter by status">' + chips.map(function (c2) { return '<button class="fchip' + (filterState.status === c2[0] ? ' on' : '') + '" data-action="filter" data-f="' + c2[0] + '">' + c2[1] + '<b>' + counts[c2[0]] + '</b></button>'; }).join('') + '</div>' +
             '<section class="panel flush" id="shipList">' + shipListHtml() + '</section>';
@@ -946,7 +1009,7 @@
         id = String(id || '').trim(); var out = $('#trackResult'); if (!out) return;
         if (!id) { out.innerHTML = '<div class="alert warn"><i class="fa-solid fa-circle-info"></i><span>Enter a shipment number to track.</span></div>'; return; }
         var s = findShip(id);
-        if (!s) { out.innerHTML = '<section class="panel"><div class="alert warn"><i class="fa-solid fa-circle-info"></i><span><b>' + esc(id.toUpperCase()) + '</b> is not in ' + esc(A().name) + '. Check the number, or use <a href="track-shipment.html">public tracking</a> for any JP Express parcel.</span></div></section>'; return; }
+        if (!s) { out.innerHTML = '<section class="panel"><div class="alert warn"><i class="fa-solid fa-circle-info"></i><span><b>' + esc(id.toUpperCase()) + '</b> is not in ' + esc(A().name) + '. Check the number, or use <a href="' + ROOT + 'track-shipment.html">public tracking</a> for any JP Express parcel.</span></div></section>'; return; }
         out.innerHTML = trackResultHtml(s);
         out.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     }
@@ -1146,7 +1209,7 @@
     }
     function vCreate() {
         if (!can('ship.create')) return locked('create');
-        if (!wiz) wiz = newWiz();
+        if (!wiz) wiz = loadWiz() || newWiz();
         var a = A(), body = '';
         if (wiz.step === 1) {
             body = '<h3 class="sub-h first">Who is sending?</h3>' + contactCards(a.senders, 'sender', wiz.sender) +
@@ -1246,7 +1309,7 @@
                 (res.best
                     ? '<div class="total"><span>Estimated shipping cost</span><strong>' + money(res.best.total) + '</strong></div>'
                     : '<div class="total wz-pending"><span>Price</span><strong>Quote required</strong></div><p class="note"><i class="fa-solid fa-circle-info"></i> ' + esc(res.reasons[0]) + ' We confirm the exact price before pickup.</p>') +
-                '<label class="check"><input type="checkbox" id="wAgree"' + (wiz.agree ? ' checked' : '') + '><span>I confirm these details are correct and the shipment has no restricted or prohibited items. <a href="shipping-guides.html" target="_blank" rel="noopener">See restricted items</a></span></label><small class="err block" id="agreeErr" role="alert"></small>' +
+                '<label class="check"><input type="checkbox" id="wAgree"' + (wiz.agree ? ' checked' : '') + '><span>I confirm these details are correct and the shipment has no restricted or prohibited items. <a href="' + ROOT + 'shipping-guides.html" target="_blank" rel="noopener">See restricted items</a></span></label><small class="err block" id="agreeErr" role="alert"></small>' +
                 '<label class="check"><input type="checkbox" id="wUpdates"' + (wiz.updates ? ' checked' : '') + '><span>Send me shipping updates and offers</span></label>';
         }
         var last = wiz.step === 4;
@@ -1267,6 +1330,7 @@
             var co = $('[name=courier]:checked', f); if (co) wiz.courier = co.value;
             syncMode();
         }
+        saveWiz();
     }
     function wizValidate() {
         var f = $('#wizForm'); readWiz();
@@ -1307,29 +1371,32 @@
         a.notifications.unshift({ id: uid('n'), icon: 'fa-box', tone: 'info', title: 'Booking confirmed', text: id + ' is booked. We will contact you to arrange pickup.', time: 'Just now', ship: id, unread: true });
         return s;
     }
-    function wizNext() { if (!wizValidate()) return; wiz.step++; render(); }
+    function wizNext() { if (!wizValidate()) return; wiz.step++; saveWiz(); render(); }
+    function showBookingModal(id, inv) {
+        openModal({
+            title: 'Booking confirmed', body: '<div class="done-box"><span class="done-ico"><i class="fa-solid fa-check"></i></span><h3>' + esc(id) + '</h3><p>' + (inv ? 'Your shipment is booked. Our team will contact you to arrange pickup, and your invoice is ready in Invoices &amp; payments.' : 'Your booking request is received. Our team will confirm the price and arrange pickup. Your invoice appears here once the price is confirmed.') + '</p></div>',
+            footer: '<button class="btn btn-ghost" data-action="closeModal" data-nav="shipments">View shipments</button><button class="btn btn-primary" data-action="trackShip" data-id="' + esc(id) + '">Track it</button>'
+        });
+    }
     function wizConfirm() {
         readWiz(); var ag = $('#wAgree'); wiz.agree = ag && ag.checked;
         var up = $('#wUpdates'); wiz.updates = !!(up && up.checked);
         if (!wiz.agree) { $('#agreeErr').textContent = 'Please confirm to continue.'; $('#wAgree').focus(); return; }
-        var s = makeShipment(), inv = A().invoices.some(function (i) { return i.ship === s.id; }); save(); sync('shipments', s); wiz = null; updateChrome();
-        openModal({
-            title: 'Booking confirmed', body: '<div class="done-box"><span class="done-ico"><i class="fa-solid fa-check"></i></span><h3>' + esc(s.id) + '</h3><p>' + (inv ? 'Your shipment is booked. Our team will contact you to arrange pickup, and your invoice is ready in Invoices &amp; payments.' : 'Your booking request is received. Our team will confirm the price and arrange pickup. Your invoice appears here once the price is confirmed.') + '</p></div>',
-            footer: '<button class="btn btn-ghost" data-action="closeModal" data-nav="shipments">View shipments</button><button class="btn btn-primary" data-action="trackShip" data-id="' + esc(s.id) + '">Track it</button>'
-        });
+        var s = makeShipment(), inv = A().invoices.some(function (i) { return i.ship === s.id; }); save(); sync('shipments', s); wiz = null; saveWiz();
+        setFlash({ bookingModal: { id: s.id, inv: inv } });
         go('shipments');
     }
     function wizQuote() {
         readWiz(); var a = A(), rc = byId(a.receivers, wiz.receiver), sn = byId(a.senders, wiz.sender), res = calcQuote(wiz);
         var q = { id: 'QT-2026-' + (200 + a.quotes.length), to: rc.city, toCountry: rc.country, from: sn.city, weight: r2(res.c.actual), kind: wiz.type, service: wiz.service, price: res.best ? Math.round(res.best.total) : 0, valid: 'In 7 days', status: 'open', requested: dateOnly(), sender: sn.id, receiver: rc.id, desc: wiz.desc };
-        a.quotes.unshift(q); save(); sync('quotes', q); wiz = null; toast('Quote ' + q.id + ' saved. Find it under Quotes & bookings.', 'ok'); go('quotes');
+        a.quotes.unshift(q); save(); sync('quotes', q); wiz = null; saveWiz(); toastOrFlash('Quote ' + q.id + ' saved. Find it under Quotes & bookings.', 'ok', 'quotes'); go('quotes');
     }
 
     /* ---------- Quotes ---------- */
     function vQuotes() {
         if (!can('quote')) return locked('quotes');
         var a = A(), qs = a.quotes;
-        return pageHead('PRICING & BOOKINGS', 'Quotes & bookings', 'Compare, accept and turn quotes into bookings.', (can('ship.create') ? '<a class="btn btn-primary" href="#create" data-nav="create"><i class="fa-solid fa-plus"></i> New quote</a>' : '')) +
+        return pageHead('PRICING & BOOKINGS', 'Quotes & bookings', 'Compare, accept and turn quotes into bookings.', (can('ship.create') ? '<a class="btn btn-primary" href="' + pageUrl('create') + '" data-nav="create"><i class="fa-solid fa-plus"></i> New quote</a>' : '')) +
             '<div class="alert info"><i class="fa-solid fa-circle-info"></i><span>Quotes are indicative until confirmed by JP Express. Business contract rates appear here once approved for your account.</span></div>' +
             (qs.length ? '<div class="cards">' + qs.map(function (q) {
                 var sv = SERVICES[q.service] || { name: '' }, st = { open: ['warn', 'Open'], booked: ['ok', 'Booked'], expired: ['bad', 'Expired'] }[q.status];
@@ -1349,11 +1416,12 @@
             }
         });
     }
-    function requote(id) { var q = byId(A().quotes, id); if (!q) return; wiz = newWiz({ sender: q.sender, receiver: q.receiver, type: q.kind, weight: q.weight, desc: q.desc, service: q.service, step: 2 }); go('create'); }
+    function requote(id) { var q = byId(A().quotes, id); if (!q) return; wiz = newWiz({ sender: q.sender, receiver: q.receiver, type: q.kind, weight: q.weight, desc: q.desc, service: q.service, step: 2 }); saveWiz(); go('create'); }
     function repeatShip(id) {
         var s = findShip(id); if (!s) return; closeModal();
         wiz = newWiz({ sender: s.sender, receiver: s.receiver, type: s.kind, kind: s.subtype, weight: s.weight, desc: s.desc, service: s.service, step: 2 });
-        toast('Details copied. Review and adjust before booking.'); go('create');
+        saveWiz();
+        toastOrFlash('Details copied. Review and adjust before booking.', '', 'create'); go('create');
     }
 
     /* ---------- Address book ---------- */
@@ -1395,7 +1463,7 @@
             if (rec.def) list.forEach(function (x) { x.def = false; });
             if (c) Object.assign(c, rec); else { if (!list.length) rec.def = true; list.push(rec); }
             save(); sync('contacts', rec); closeModal();
-            if (wizFlag && wiz) { if (type === 'sender') wiz.sender = rec.id; else wiz.receiver = rec.id; }
+            if (wizFlag && wiz) { if (type === 'sender') wiz.sender = rec.id; else wiz.receiver = rec.id; saveWiz(); }
             toast(c ? 'Contact updated.' : 'Contact saved.', 'ok'); render();
         }
         $('#cSave', el).addEventListener('click', submit);
@@ -1541,7 +1609,7 @@
         if (!can('support')) return locked('support');
         var a = A();
         return pageHead('WE’RE HERE TO HELP', 'Help & support', 'Reach JP Express about a shipment or your account.', '<button class="btn btn-primary" data-action="newTicket"><i class="fa-solid fa-plus"></i> New request</button>') +
-            '<div class="help-grid"><a class="panel help tone-green" href="https://wa.me/' + PORTAL_CONFIG.whatsapp + '" target="_blank" rel="noopener"><span class="q-ico green"><i class="fa-brands fa-whatsapp"></i></span><b>WhatsApp</b><small>Chat with our team</small></a><a class="panel help tone-blue" href="tel:' + PORTAL_CONFIG.hotline + '"><span class="q-ico blue"><i class="fa-solid fa-phone"></i></span><b>Call hotline</b><small>9am to 11pm</small></a><a class="panel help tone-orange" href="faq.html"><span class="q-ico orange"><i class="fa-regular fa-circle-question"></i></span><b>FAQs</b><small>Quick answers</small></a><a class="panel help tone-violet" href="track-shipment.html"><span class="q-ico violet"><i class="fa-solid fa-location-dot"></i></span><b>Public tracking</b><small>Any JP Express parcel</small></a></div>' +
+            '<div class="help-grid"><a class="panel help tone-green" href="https://wa.me/' + PORTAL_CONFIG.whatsapp + '" target="_blank" rel="noopener"><span class="q-ico green"><i class="fa-brands fa-whatsapp"></i></span><b>WhatsApp</b><small>Chat with our team</small></a><a class="panel help tone-blue" href="tel:' + PORTAL_CONFIG.hotline + '"><span class="q-ico blue"><i class="fa-solid fa-phone"></i></span><b>Call hotline</b><small>9am to 11pm</small></a><a class="panel help tone-orange" href="' + ROOT + 'faq.html"><span class="q-ico orange"><i class="fa-regular fa-circle-question"></i></span><b>FAQs</b><small>Quick answers</small></a><a class="panel help tone-violet" href="' + ROOT + 'track-shipment.html"><span class="q-ico violet"><i class="fa-solid fa-location-dot"></i></span><b>Public tracking</b><small>Any JP Express parcel</small></a></div>' +
             '<h3 class="sub-h">Your requests</h3><section class="panel flush">' + (a.tickets.length ? a.tickets.map(function (t) {
                 return '<button class="srow" data-action="openTicket" data-id="' + esc(t.id) + '"><span class="s-ico"><i class="fa-regular fa-comments"></i></span><span class="s-main"><b>' + esc(t.subject) + '</b><small>' + esc(t.id) + ' · ' + esc(t.cat) + (t.ship && t.ship !== '—' ? ' · ' + esc(t.ship) : '') + ' · ' + esc(t.created) + '</small></span><span class="s-state"><span class="badge ' + (t.status === 'open' ? 'warn' : 'ok') + '">' + (t.status === 'open' ? 'Open' : 'Resolved') + '</span></span><i class="fa-solid fa-chevron-right chev"></i></button>';
             }).join('') : emptyState('fa-comments', 'No requests yet', 'Need help? Send us a message and attach a shipment number.', ctaBtn('New request', 'data-action="newTicket"', 'fa-plus'))) + '</section>';
@@ -1559,7 +1627,7 @@
             setErr(f, 'subject', d.subject.length < 4 ? 'Add a short subject.' : ''); setErr(f, 'text', d.text.length < 10 ? 'Please describe the issue (at least 10 characters).' : '');
             if (d.subject.length < 4 || d.text.length < 10) { var fb = firstBad(f); if (fb) fb.focus(); return; }
             var t = { id: 'TKT-' + (1043 + a.tickets.length), subject: d.subject, cat: d.cat, ship: d.ship || '—', status: 'open', created: dateOnly(), msgs: [{ who: 'You', t: nowStamp(), text: d.text }] };
-            a.tickets.unshift(t); save(); sync('support', t); closeModal(); toast('Request ' + t.id + ' sent.', 'ok'); go('support'); render();
+            a.tickets.unshift(t); save(); sync('support', t); closeModal(); toastOrFlash('Request ' + t.id + ' sent.', 'ok', 'support'); go('support');
         });
     }
     function viewTicket(id) {
@@ -1668,7 +1736,7 @@
     }
     function switchTo(k) {
         if (!DB.accounts[k] || k === DB.active) { closeModal(); return; }
-        DB.active = k; wiz = null; filterState = { status: 'all', q: '' }; docFilter = 'all'; save(); closeModal(); updateChrome(); toast('Now using ' + A().name + ' (' + A().role + ')', 'ok'); go('dashboard', true);
+        DB.active = k; wiz = null; saveWiz(); filterState = { status: 'all', q: '' }; docFilter = 'all'; save(); closeModal(); toastOrFlash('Now using ' + A().name + ' (' + A().role + ')', 'ok', 'dashboard'); go('dashboard', true);
     }
 
     /* =====================================================================
@@ -1690,10 +1758,10 @@
             '<div class="corp-lower"><div><h3>Branches</h3><div class="corp-branch-list">' + branches.map(function (b) {
                 return '<div class="corp-branch"><span class="corp-branch-icon"><i class="fa-solid fa-location-dot"></i></span><span><b>' + esc(b.name) + '</b><small>' + esc(b.city) + ' · ' + esc(b.users) + ' team members</small></span></div>';
             }).join('') + '</div></div><div><h3>Corporate controls</h3><div class="corp-actions">' +
-            '<a href="#family" data-nav="family"><i class="fa-solid fa-users"></i><span><b>Users & roles</b><small>Manage authorized team access</small></span><i class="fa-solid fa-chevron-right"></i></a>' +
-            '<a href="#quotes" data-nav="quotes"><i class="fa-solid fa-file-invoice-dollar"></i><span><b>Business quotes</b><small>Review shipping quotes and bookings</small></span><i class="fa-solid fa-chevron-right"></i></a>' +
-            '<a href="#billing" data-nav="billing"><i class="fa-solid fa-wallet"></i><span><b>Billing & credit</b><small>Invoices and payment status</small></span><i class="fa-solid fa-chevron-right"></i></a>' +
-            '<a href="#documents" data-nav="documents"><i class="fa-solid fa-folder-open"></i><span><b>Commercial documents</b><small>Access authorized shipment files</small></span><i class="fa-solid fa-chevron-right"></i></a>' +
+            '<a href="' + pageUrl('family') + '" data-nav="family"><i class="fa-solid fa-users"></i><span><b>Users & roles</b><small>Manage authorized team access</small></span><i class="fa-solid fa-chevron-right"></i></a>' +
+            '<a href="' + pageUrl('quotes') + '" data-nav="quotes"><i class="fa-solid fa-file-invoice-dollar"></i><span><b>Business quotes</b><small>Review shipping quotes and bookings</small></span><i class="fa-solid fa-chevron-right"></i></a>' +
+            '<a href="' + pageUrl('billing') + '" data-nav="billing"><i class="fa-solid fa-wallet"></i><span><b>Billing & credit</b><small>Invoices and payment status</small></span><i class="fa-solid fa-chevron-right"></i></a>' +
+            '<a href="' + pageUrl('documents') + '" data-nav="documents"><i class="fa-solid fa-folder-open"></i><span><b>Commercial documents</b><small>Access authorized shipment files</small></span><i class="fa-solid fa-chevron-right"></i></a>' +
             '</div><p class="corp-note"><i class="fa-solid fa-shield-halved"></i> Credit facilities, branch restrictions and role permissions require server-side approval and enforcement.</p></div></div></section>';
     }
 
@@ -1708,7 +1776,7 @@
             if (n.count) extra = '<span class="nav-count">' + a.shipments.filter(function (s) { return s.status !== 'delivered'; }).length + '</span>';
             if (n.badge && unreadCount()) extra = '<span class="nav-count hot">' + unreadCount() + '</span>';
             if (!ok) extra = '<i class="fa-solid fa-lock nav-lock" aria-label="Not available for your role"></i>';
-            nav += '<a href="#' + n.id + '" data-nav="' + n.id + '" class="' + (route === n.id ? 'active' : '') + (ok ? '' : ' dim') + '"' + (route === n.id ? ' aria-current="page"' : '') + '><i class="fa-solid ' + n.icon + '"></i><span>' + esc(lbl) + '</span>' + extra + '</a>';
+            nav += '<a href="' + pageUrl(n.id) + '" data-nav="' + n.id + '" class="' + (route === n.id ? 'active' : '') + (ok ? '' : ' dim') + '"' + (route === n.id ? ' aria-current="page"' : '') + '><i class="fa-solid ' + n.icon + '"></i><span>' + esc(lbl) + '</span>' + extra + '</a>';
         });
         $('#sideNav').innerHTML = nav;
         $('#acctName').textContent = a.name; $('#acctRole').textContent = accountTypeLabel(a.kind) + ' · ' + a.role;
@@ -1730,40 +1798,47 @@
         startHero();
         var se = $('#shipSearch'); if (se) se.addEventListener('input', function () { filterState.q = se.value; var l = $('#shipList'); if (l) l.innerHTML = shipListHtml(); });
     }
-    function go(r, force) {
+    function go(r, force, params) {
         if (!VIEWS[r]) r = 'dashboard';
-        var changed = r !== route; route = r; closeNav();
+        var query = '';
+        if (params) {
+            var qs = Object.keys(params).filter(function (k) { return params[k] != null && params[k] !== ''; })
+                .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+            if (qs) query = '?' + qs;
+        }
+        if (r !== route || query) {
+            closeNav();
+            location.href = pageUrl(r, query);
+            return;
+        }
+        closeNav();
         viewEl.classList.remove('view-in');
         void viewEl.offsetWidth; /* force reflow to restart animation */
-        if (r !== 'create' && changed) { /* keep wizard draft while browsing */ }
-        if (('#' + r) !== location.hash) { try { history.pushState(null, '', '#' + r); } catch (e) { location.hash = r; } }
         render();
-        if (changed || force) { window.scrollTo({ top: 0, behavior: 'auto' }); viewEl.focus({ preventScroll: true }); }
+        if (force) { window.scrollTo({ top: 0, behavior: 'auto' }); viewEl.focus({ preventScroll: true }); }
     }
-    window.addEventListener('hashchange', function () { var r = location.hash.replace('#', ''); if (VIEWS[r] && r !== route) { route = r; closeNav(); render(); window.scrollTo(0, 0); } });
-    window.addEventListener('popstate', function () { var r = location.hash.replace('#', ''); if (VIEWS[r] && r !== route) { route = r; render(); } });
 
     var ACTIONS = {
         openNav: openNav, closeNav: closeNav, closeModal: closeModal, openSwitcher: openSwitcher, toggleProfile: toggleProfile,
         switchTo: function (el) { switchTo(el.dataset.id); },
-        statGo: function (el) { filterState.status = el.dataset.f || 'all'; filterState.q = ''; go(el.dataset.go); },
+        statGo: function (el) { filterState.status = el.dataset.f || 'all'; filterState.q = ''; go(el.dataset.go, false, el.dataset.go === 'shipments' && el.dataset.f && el.dataset.f !== 'all' ? { status: el.dataset.f } : null); },
         filter: function (el) { filterState.status = el.dataset.f; render(); },
         clearFilters: function () { filterState = { status: 'all', q: '' }; render(); },
-        trackShip: function (el) { closeModal(); go('tracking', true); var i = $('#trackInput'); if (i) i.value = el.dataset.id; showTrack(el.dataset.id); },
+        trackShip: function (el) { closeModal(); if (route === 'tracking') { var i = $('#trackInput'); if (i) i.value = el.dataset.id; showTrack(el.dataset.id); } else { go('tracking', true, { id: el.dataset.id }); } },
         copy: function (el) { try { navigator.clipboard.writeText(el.dataset.text); toast('Copied ' + el.dataset.text, 'ok'); } catch (e) { toast('Copy is not available on this device.'); } },
         download: function (el) { toast('Demo: “' + el.dataset.name + '” will download once secure document storage is connected.'); },
         repeat: function (el) { repeatShip(el.dataset.id); },
         supportFor: function (el) { closeModal(); if (!can('support')) { toast('Your role cannot contact support.', 'bad'); return; } ticketModal(el.dataset.id); },
         wizNext: wizNext, wizConfirm: wizConfirm, wizQuote: wizQuote,
-        wizGoto: function (el) { readWiz(); wiz.step = parseInt(el.dataset.step, 10) || 1; render(); window.scrollTo(0, 0); },
+        wizGoto: function (el) { readWiz(); wiz.step = parseInt(el.dataset.step, 10) || 1; saveWiz(); render(); window.scrollTo(0, 0); },
         pickSize: function (el) {
             readWiz();
             var s = curSizes()[parseInt(el.dataset.i, 10)], du = D_UNIT[wiz.dUnit] || 1, on = el.classList.contains('is-sel');
             ['l', 'w', 'h'].forEach(function (k, j) { var i = $('#f_' + k); if (i) i.value = on ? '' : r1(s.d[j] / du); });
             wizLive();
         },
-        wizBack: function () { readWiz(); wiz.step = Math.max(1, wiz.step - 1); render(); window.scrollTo(0, 0); },
-        wizCancel: function () { wiz = null; go('dashboard'); },
+        wizBack: function () { readWiz(); wiz.step = Math.max(1, wiz.step - 1); saveWiz(); render(); window.scrollTo(0, 0); },
+        wizCancel: function () { wiz = null; saveWiz(); go('dashboard'); },
         pcs: function (el) { var i = $('#f_pcs'); if (!i) return; i.value = Math.min(999, Math.max(1, (parseInt(i.value, 10) || 1) + parseInt(el.dataset.step, 10))); wizLive(); },
         acceptQuote: function (el) { acceptQuote(el.dataset.id); }, requote: function (el) { requote(el.dataset.id); },
         ctab: function (el) { contactTab = el.dataset.t; render(); },
@@ -1771,7 +1846,7 @@
         editContact: function (el) { contactModal(el.dataset.type, el.dataset.id); },
         defContact: function (el) { var l = el.dataset.type === 'sender' ? A().senders : A().receivers; l.forEach(function (c) { c.def = c.id === el.dataset.id; }); save(); toast('Default updated.', 'ok'); render(); },
         delContact: function (el) { deleteContact(el.dataset.type, el.dataset.id); },
-        shipWith: function (el) { wiz = newWiz(); if (el.dataset.type === 'sender') wiz.sender = el.dataset.id; else wiz.receiver = el.dataset.id; go('create'); },
+        shipWith: function (el) { wiz = newWiz(); if (el.dataset.type === 'sender') wiz.sender = el.dataset.id; else wiz.receiver = el.dataset.id; saveWiz(); go('create'); },
         inviteMember: function () { memberModal(); }, editMember: function (el) { memberModal(el.dataset.id); },
         toggleMember: function (el) { var m = byId(A().members, el.dataset.id); m.status = m.status === 'suspended' ? 'active' : 'suspended'; save(); sync('members/' + m.id, m); toast(m.name + (m.status === 'suspended' ? ' is suspended. History is kept.' : ' is active again.')); render(); },
         removeMember: function (el) { var a = A(), m = byId(a.members, el.dataset.id); confirmBox({ title: 'Remove ' + m.name + '?', text: 'They lose access immediately. Shipments and records they created stay in the account.', ok: 'Remove member', danger: true, onOk: function () { a.members.splice(a.members.indexOf(m), 1); save(); sync('members/remove', { id: m.id }); toast('Member removed.'); render(); } }); },
@@ -1789,10 +1864,10 @@
             });
         },
         signOut: function () {
-            try { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY); } catch (e) { }
-            location.href = 'login.html';
+            try { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(WIZ_KEY); sessionStorage.removeItem(FLASH_KEY); } catch (e) { }
+            location.href = ROOT + 'login.html';
         },
-        resetDemo: function () { confirmBox({ title: 'Reset demo data?', text: 'This restores the original sample data in this browser.', ok: 'Reset', onOk: function () { DB = seed(); normalize(); wiz = null; save(); toast('Demo data restored.', 'ok'); go('dashboard', true); } }); }
+        resetDemo: function () { confirmBox({ title: 'Reset demo data?', text: 'This restores the original sample data in this browser.', ok: 'Reset', onOk: function () { DB = seed(); normalize(); wiz = null; saveWiz(); save(); toastOrFlash('Demo data restored.', 'ok', 'dashboard'); go('dashboard', true); } }); }
     };
 
     document.addEventListener('click', function (e) {
@@ -1801,7 +1876,11 @@
         var act = e.target.closest('[data-action]');
         if (act && ACTIONS[act.dataset.action]) { e.preventDefault(); ACTIONS[act.dataset.action](act, e); }
         var nav = e.target.closest('[data-nav]');
-        if (nav) { e.preventDefault(); go(nav.dataset.nav); }
+        if (nav) {
+            if (nav.tagName === 'A' && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) return;
+            e.preventDefault();
+            go(nav.dataset.nav);
+        }
     });
     document.addEventListener('submit', function (e) {
         var f = e.target;
@@ -1854,9 +1933,27 @@
 
     function normalize() { var p = DB.accounts.personal; if (DB.accounts.business) DB.accounts.business.user = p.user; }
     normalize();
-    var start = location.hash.replace('#', '');
-    route = VIEWS[start] ? start : 'dashboard';
+    route = detectPage();
+    if (!VIEWS[route]) route = 'dashboard';
+    var urlParams = new URLSearchParams(location.search);
+    if (route === 'shipments') {
+        var qs = urlParams.get('status');
+        if (['all', 'active', 'transit', 'pending', 'delivered'].indexOf(qs) > -1) filterState.status = qs;
+    }
     render();
+    if (route === 'tracking') {
+        var trackId = urlParams.get('id');
+        if (trackId) {
+            var ti = $('#trackInput');
+            if (ti) ti.value = trackId;
+            showTrack(trackId);
+        }
+    }
+    var flash = popFlash();
+    if (flash) {
+        if (flash.toast) toast(flash.toast.msg, flash.toast.tone);
+        if (flash.bookingModal) showBookingModal(flash.bookingModal.id, flash.bookingModal.inv);
+    }
 })();
 
 
