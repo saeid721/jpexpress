@@ -10,7 +10,7 @@
         loginEndpoint: "",        /* e.g. "/login"    ("" = demo mode) */
         registerEndpoint: "",     /* e.g. "/register" ("" = demo mode) */
         branchEndpoint: "",       /* e.g. "/api/branches" -> [{ "id": 1, "name": "Dhaka" }] */
-        loginRedirect: "customer-portal.html",
+        loginRedirect: "portal/dashboard.html",
         demo: {                               /* TEMPORARY: remove before going live */
             enabled: true,
             phone: "+8801681637836",
